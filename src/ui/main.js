@@ -309,6 +309,9 @@ function calcHTML(b) {
     return `<span style="color:${PITCH_COLORS[bl.pitch]}">${fmt(b.tones[k])}</span>`;
   }).join('＋');
   const ms = b.mults.map((m) => `×${m.x}<small>${{ strong: '強拍', claps: '手拍子', finale: '終わり', shime: 'しめ', yobi: 'よび' }[m.why] || ''}</small>`).join(' ');
+  const res = `<b class="${b.zero ? 'zero' : ''}">${b.zero ? '0（しずかに）' : fmt(b.score)}</b>`;
+  // 鐘が1つのときは和音の倍率（×1）を出さない
+  if (b.count === 1) return `${parts}${ms ? ' ' + ms : ''} ＝ ${res}`;
   const chordName = CHORD_NAMES[b.count] || `${b.count}つ`;
   return `${parts} ＝ ${fmt(b.sum)} × ${b.chord}<small>${chordName}</small> ${ms} ＝ <b class="${b.zero ? 'zero' : ''}">${b.zero ? '0（しずかに）' : fmt(b.score)}</b>`;
 }
