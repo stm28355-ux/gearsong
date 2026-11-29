@@ -462,8 +462,8 @@ function startPlay() {
     return;
   }
   w.sel = null;
-  $('.sel').forEach((e) => e.classList.remove('sel'));
-  $('.target').forEach((e) => e.classList.remove('target'));
+  $$('.sel').forEach((e) => e.classList.remove('sel'));
+  $$('.target').forEach((e) => e.classList.remove('target'));
   w.spans = [];
   w.res = play(w.c, w.build);
   const res = w.res;
@@ -501,7 +501,7 @@ function startPlay() {
   $('#btn-play').textContent = '■ 止める';
   $('[data-act="skip"]').textContent = '結果へ';
   $('#selbar').innerHTML = selbarHTML();
-  for (const b of $('[data-act=undo],[data-act=clear]')) b.disabled = true;
+  for (const b of $$('[data-act=undo],[data-act=clear]')) b.disabled = true;
   $('#app').classList.add('is-playing');
   $('#ro-calc').innerHTML = '';
 }
