@@ -82,6 +82,123 @@ export const COMMISSIONS = [
     text: '3つのくせを全部使う、お祭りの曲。2章のまとめ。',
     L: 48, K: 5, gears: [g(2), g(3), g(4), g(5), g(6), g(8), g(12)], bells: [suzu(0, 2), bell('sodachi', 2), bell('hitori', 4), bell('hibiki', 5), bell('ookane', 7), suzu(3, 1)], rules: [],
   },
+
+  // ── 3章 拍の決まり ──
+  {
+    id: '3-1', chapter: 3, title: '強拍', from: '行進曲の太鼓たたき',
+    text: '4の倍数の拍は強拍で ×2。そこに和音を合わせたい。',
+    L: 32, K: 3, gears: [g(2), g(3), g(4), g(5), g(8)], bells: [suzu(0, 2), suzu(2, 1), suzu(4, 1)],
+    rules: [{ kind: 'strong', every: 4, x: 2 }],
+  },
+  {
+    id: '3-2', chapter: 3, title: '手拍子の拍', from: '劇場の支配人',
+    text: 'お客さんが10・20・30拍目に手をたたく。その拍は ×3。',
+    L: 30, K: 3, gears: [g(2), g(3), g(4), g(5), g(6), g(10)], bells: [suzu(0, 2), suzu(2, 2), suzu(4, 1)],
+    rules: [{ kind: 'claps', beats: [10, 20, 30], x: 3 }],
+  },
+  {
+    id: '3-3', chapter: 3, title: 'しめのかね', from: '仕立て屋',
+    text: 'しめのかねは、最後の拍に鳴ると ×5。最後の拍に鳴る歯車は？',
+    L: 36, K: 3, gears: [g(2), g(3), g(4), g(5), g(7), g(8)], bells: [suzu(0, 2), suzu(4, 1), bell('shime', 7)],
+    rules: [],
+  },
+  {
+    id: '3-4', chapter: 3, title: 'かなづち', from: '鍛冶屋',
+    text: 'かなづちは、3つ以上の和音で鳴るたびに、その和音の鐘をずっと強くする。',
+    L: 36, K: 4, gears: [g(2), g(3), g(4), g(6), g(9), g(12)], bells: [suzu(0, 1), suzu(2, 1), suzu(4, 1), bell('kanazuchi', 1)],
+    rules: [],
+  },
+  {
+    id: '3-5', chapter: 3, title: '終わりの一打', from: '楽団の団長',
+    text: '最後の拍は ×5、強拍は ×2。曲の終わりに、一番大きな和音を。',
+    L: 40, K: 4, gears: [g(2), g(3), g(4), g(5), g(8), g(10)], bells: [suzu(0, 2), suzu(4, 2), bell('ookane', 7), bell('kanazuchi', 1)],
+    rules: [{ kind: 'strong', every: 4, x: 2 }, { kind: 'finale', x: 5 }],
+  },
+  {
+    id: '3-6', chapter: 3, title: '港の祭り', from: '港の漁師たち',
+    text: '強拍・手拍子・終わりの一打。全部の決まりがある祭りの曲。3章のまとめ。',
+    L: 48, K: 5, gears: [g(2), g(3), g(4), g(5), g(6), g(8), g(12)],
+    bells: [bell('sodachi', 2), bell('hibiki', 5), bell('hitori', 4), bell('kanazuchi', 1), bell('shime', 7), suzu(0, 2)],
+    rules: [{ kind: 'strong', every: 4, x: 2 }, { kind: 'claps', beats: [18, 30, 42], x: 3 }, { kind: 'finale', x: 5 }],
+  },
+
+  // ── 4章 かわる歯車 ──
+  {
+    id: '4-1', chapter: 4, title: 'はやまる歯車', from: '駅の時計番',
+    text: 'はやまる歯車は、鳴るたびに1拍ずつ速くなる。曲の後ろほど、よく鳴る。',
+    L: 30, K: 3, gears: [fast(6), g(2), g(3), g(4), g(5)], bells: [suzu(0, 2), suzu(4, 1), bell('sodachi', 2)],
+    rules: [],
+  },
+  {
+    id: '4-2', chapter: 4, title: 'おそくなる歯車', from: '眠れない王子',
+    text: 'おそくなる歯車は、鳴るたびに間が1拍のびる（1・3・6・10・15…拍目）。手拍子の拍と合わせると？',
+    L: 36, K: 3, gears: [slow(1), g(2), g(3), g(4), g(5)], bells: [suzu(0, 2), suzu(4, 1), bell('ookane', 7)],
+    rules: [{ kind: 'claps', beats: [10, 21, 36], x: 4 }],
+  },
+  {
+    id: '4-3', chapter: 4, title: 'かわりばんこ', from: '踊りの先生',
+    text: '2拍・3拍・2拍・3拍…。この歯車と5の歯車を合わせると、どうなる？',
+    L: 40, K: 3, gears: [alt(2, 3), g(2), g(3), g(4), g(5)], bells: [suzu(0, 2), suzu(2, 2), suzu(4, 1)],
+    rules: [{ kind: 'claps', beats: [15, 25, 35], x: 3 }],
+  },
+  {
+    id: '4-4', chapter: 4, title: 'ふたごがね', from: 'ふたごの姉妹',
+    text: 'ふたごがねは、和音の数を数えるとき2つ分。小さな和音を大きくする。',
+    L: 36, K: 3, gears: [g(2), g(3), g(4), g(6), alt(3, 1), fast(5)], bells: [suzu(0, 2), bell('futago', 2), bell('sodachi', 4)],
+    rules: [],
+  },
+  {
+    id: '4-5', chapter: 4, title: 'しずかに、かがみ', from: '病院の院長',
+    text: '4つより多く同時に鳴らすと0点。かがみがねは、いっしょに鳴った一番大きい音をまねる。',
+    L: 40, K: 4, gears: [g(2), g(3), g(4), g(5), g(6), fast(7)], bells: [suzu(0, 3), bell('kagami', 2), bell('futago', 4), bell('ookane', 7), bell('sodachi', 5)],
+    rules: [{ kind: 'quiet', max: 4 }],
+  },
+  {
+    id: '4-6', chapter: 4, title: '時計塔の大修理', from: '時計職人の組合',
+    text: 'かわる歯車を全部使う、時計塔の曲。4章のまとめ。',
+    L: 48, K: 5, gears: [fast(8), slow(2), alt(2, 3), g(3), g(4), g(5), g(6)],
+    bells: [bell('sodachi', 2), bell('futago', 4), bell('kagami', 5), bell('ookane', 7), bell('kanazuchi', 1), suzu(0, 2)],
+    rules: [{ kind: 'strong', every: 4, x: 2 }, { kind: 'finale', x: 5 }],
+  },
+
+  // ── 5章 ぜんまい ──
+  {
+    id: '5-1', chapter: 5, title: 'ぜんまい', from: '旅の人形師',
+    text: '鐘を打てるのは全部で20回。速い歯車ばかりだと、曲の途中で止まる。',
+    L: 36, K: 3, gears: [g(1), g(2), g(3), g(4), g(6), g(9)], bells: [suzu(0, 2), suzu(2, 2), suzu(4, 2)],
+    rules: [{ kind: 'spring', s: 20 }],
+  },
+  {
+    id: '5-2', chapter: 5, title: 'しずくがね', from: '雨の日の画家',
+    text: 'しずくがねは、何も鳴らない拍の数だけ大きくなる。休みも曲のうち。',
+    L: 40, K: 3, gears: [g(2), g(3), g(4), g(5), g(8), g(10)], bells: [suzu(0, 2), suzu(4, 1), bell('shizuku', 3)],
+    rules: [{ kind: 'spring', s: 24 }],
+  },
+  {
+    id: '5-3', chapter: 5, title: 'よびがね', from: '羊飼い',
+    text: 'よびがねは、ソの鐘といっしょに鳴ると、その拍 ×3。',
+    L: 36, K: 4, gears: [g(2), g(3), g(4), g(6), g(9), g(12)], bells: [bell('yobi', 0, { call: 4 }), suzu(4, 1), suzu(2, 2), bell('ookane', 5)],
+    rules: [],
+  },
+  {
+    id: '5-4', chapter: 5, title: '少ない打ち方', from: '山の上の修道院',
+    text: 'ぜんまいは18回。かなづちと、大きな和音だけで鳴らしたい。',
+    L: 48, K: 4, gears: [g(2), g(3), g(4), g(6), g(8), g(12), g(16)], bells: [bell('kanazuchi', 1), bell('ookane', 7), suzu(0, 3), bell('shizuku', 4), bell('hibiki', 2)],
+    rules: [{ kind: 'spring', s: 18 }, { kind: 'finale', x: 5 }],
+  },
+  {
+    id: '5-5', chapter: 5, title: '呼び合う鐘', from: '灯台と港',
+    text: 'よびがねが2つ。ラとソを呼ぶ。',
+    L: 40, K: 4, gears: [g(2), g(3), g(4), g(5), alt(2, 3), fast(6)], bells: [bell('yobi', 0, { call: 4 }), bell('yobi', 2, { call: 5 }), suzu(4, 2), suzu(5, 2), bell('sodachi', 1)],
+    rules: [{ kind: 'spring', s: 30 }],
+  },
+  {
+    id: '5-6', chapter: 5, title: '星祭りのオルゴール', from: '町じゅうのみんな',
+    text: '今までの鐘と歯車を全部使う、一番長い曲。',
+    L: 64, K: 6, gears: [g(2), g(3), g(4), g(6), g(8), fast(8), alt(2, 3), slow(1)],
+    bells: [bell('sodachi', 2), bell('hibiki', 5), bell('kanazuchi', 1), bell('shime', 7), bell('yobi', 0, { call: 4 }), suzu(4, 2), bell('futago', 3), bell('kagami', 6)],
+    rules: [{ kind: 'strong', every: 4, x: 2 }, { kind: 'finale', x: 5 }, { kind: 'spring', s: 70 }],
+  },
 ];
 
 export function commissionById(id) {

@@ -46,24 +46,32 @@ for (const c of list) {
     const plain = { ...c, bells: c.bells.map((b, i) => (feat[i] ? { kind: 'suzu', pitch: b.pitch, v: 1 } : b)) };
     plainBest = solve(plain).best;
   }
+  // 特別な歯車（はやまる・おそくなる・かわりばんこ）を手元から除いたときの一番
+  let fixedBest = null;
+  if (c.chapter >= 4 && c.gears.some((gg) => gg.kind !== 'fixed')) {
+    const fixed = { ...c, gears: c.gears.filter((gg) => gg.kind === 'fixed') };
+    fixedBest = solve(fixed).best;
+  }
   const opt = s.best;
   let s1 = nice(opt * 0.55);
   const s2 = nice(opt * 0.8);
   const s3 = nice(opt * 0.95);
-  if (gr.score < s1) s1 = nice(gr.score);
+  // ひと手ずつのボットが届かなければ下げる（ただし一番の35%より下げない）
+  if (gr.score < s1) s1 = nice(Math.max(gr.score, opt * 0.35));
   const sc = s.scores;
   const sh = (x) => (sc ? (shareAtLeast(sc, x) * 100).toFixed(1) + '%' : '-');
   rows.push({
     id: c.id, n: s.n, method: s.method, opt, naive: nv.score, greedy: gr.score,
     ratio: (opt / Math.max(gr.score, 1)).toFixed(2), stars: [s1, s2, s3],
     share: [sh(s1), sh(s2), sh(s3), sh(opt)], plainBest, needs: plainBest == null ? '-' : (plainBest < s2 ? 'OK' : 'いらない?'),
+    fixedBest, needsGear: fixedBest == null ? '' : ` 特別な歯車を除く=${fixedBest}(${fixedBest < s2 ? 'OK' : 'いらない?'})`,
     best: desc(c, s.build), ms: Date.now() - t0,
   });
   out[c.id] = { stars: [s1, s2, s3], opt };
 }
 
 for (const r of rows) {
-  console.log(`${r.id} n=${r.n}(${r.method}) opt=${r.opt} 素直=${r.naive} ひと手=${r.greedy} opt/ひと手=${r.ratio} ★=${r.stars.join('/')} 届く割合=${r.share.join('/')} 新しい鐘なし=${r.plainBest ?? '-'}(${r.needs}) ${r.ms}ms`);
+  console.log(`${r.id} n=${r.n}(${r.method}) opt=${r.opt} 素直=${r.naive} ひと手=${r.greedy} opt/ひと手=${r.ratio} ★=${r.stars.join('/')} 届く割合=${r.share.join('/')} 新しい鐘なし=${r.plainBest ?? '-'}(${r.needs})${r.needsGear} ${r.ms}ms`);
   console.log(`   一番：${r.best}`);
 }
 
