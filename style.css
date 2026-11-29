@@ -251,12 +251,23 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .hf-x { font-size: 12px; font-weight: 700; text-anchor: middle; fill: #c2401f; }
 .formula { background: #fff6d6; padding: 6px 10px; border-radius: 6px; }
 
+.sm { display: none; }
+.mini-cond { display: none; }
+
 /* スマホ */
 @media (max-width: 760px) {
-  .bar { padding: 8px 10px; gap: 8px; }
-  .bar h2 { font-size: 16px; flex-basis: calc(100% - 140px); }
+  .lg { display: none; }
+  .sm { display: inline; }
+  .bar { padding: 8px 10px; gap: 8px; flex-wrap: nowrap; }
+  .work-bar { flex-wrap: wrap; }
+  .bar h2 { font-size: 16px; flex: 1 1 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .work-bar .goal { order: 5; width: 100%; font-size: 13px; gap: 8px; }
-  .work { grid-template-columns: minmax(0, 1fr); grid-template-areas: "info" "box" "sel" "tray" "controls"; padding: 8px 8px 84px; gap: 8px; }
+  .work-bar .btn { min-height: 36px; padding: 4px 10px; }
+  .work { grid-template-columns: minmax(0, 1fr); grid-template-areas: "box" "sel" "tray" "info"; padding: 8px 8px 76px; gap: 8px; }
+  .mini-cond { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .chip { background: rgba(255, 246, 214, .92); border-radius: 6px; padding: 2px 7px; font-size: 12px; }
+  .chip.chord { background: var(--brass-l); font-weight: 700; }
+  .box { padding: 8px; }
   .info { gap: 6px; }
   .info > div { padding: 8px 10px; }
   .req p { font-size: 13px; }
@@ -272,8 +283,9 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   .ro-score { font-size: 24px; min-width: 0; }
   .gear-piece { width: 76px; }
   .bell-piece { width: calc((100% - 16px) / 3); }
-  .controls { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: rgba(42, 28, 20, .96); padding: 8px; gap: 6px; justify-content: center; }
-  .controls .btn { padding: 6px 10px; min-height: 44px; font-size: 14px; }
-  .controls .btn.big { font-size: 16px; padding: 6px 14px; }
+  .controls { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: rgba(42, 28, 20, .96); padding: 8px; gap: 6px; justify-content: center; flex-wrap: nowrap; }
+  .controls .btn { padding: 6px 9px; min-height: 46px; font-size: 14px; }
+  .controls .btn.big { font-size: 16px; padding: 6px 12px; }
+  .selbar { font-size: 13px; }
   .title h1 { font-size: 44px; }
 }

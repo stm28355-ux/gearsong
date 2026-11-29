@@ -4,7 +4,9 @@ import { PITCH_COLORS, chordMult } from '../data/pieces.js';
 export const STAFF = { colW: 26, lvl: 6.5, top: 16, bottom: 18 };
 
 export function staffLayout(L, width) {
-  const colW = width < 500 ? Math.max(20, Math.floor((width - 8) / 12)) : STAFF.colW;
+  let colW = width < 500 ? Math.max(20, Math.floor((width - 8) / 12)) : STAFF.colW;
+  // 短い曲は1行に広げる（列は 40px まで）
+  if (Math.floor((width - 8) / L) >= colW) colW = Math.min(40, Math.floor((width - 8) / L));
   const perRow = Math.max(8, Math.min(L, Math.floor((width - 8) / colW)));
   // 行を均等にする（最後の行だけ短くならないように、4の倍数でそろえる）
   const rows = Math.ceil(L / perRow);

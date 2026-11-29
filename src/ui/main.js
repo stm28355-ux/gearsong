@@ -117,7 +117,7 @@ function workHTML() {
       <button class="btn" data-act="list">← 一覧</button>
       <h2><span class="cid">${c.id}</span> ${esc(c.title)}</h2>
       <div class="goal">${goal}<span class="goal-best">一番 ${best ? fmt(best) : '—'}${isPerfect(c.id, best) ? ' <i class="crown">♛</i>' : ''}</span></div>
-      <button class="btn small" data-act="help">遊び方</button>
+      <button class="btn small" data-act="help" aria-label="遊び方"><span class="lg">遊び方</span><span class="sm">？</span></button>
     </header>
     <div class="work">
       <aside class="info">
@@ -131,6 +131,7 @@ function workHTML() {
           <p class="small formula">点 ＝ 音の合計 × 和音の倍率${(c.rules || []).some((r) => ['strong', 'claps', 'finale'].includes(r.kind)) ? ' × 決まり' : ''}</p></div>
       </aside>
       <section class="box">
+        <div class="mini-cond">${miniCondHTML(c)}</div>
         <div class="axles k${c.K}">${w.build.map((a, i) => axleHTML(i)).join('')}</div>
         <div class="readout">
           <div class="ro-beat"><span class="lbl">拍</span><span id="ro-t">0</span><span class="of">/ ${c.L}</span></div>
@@ -146,12 +147,19 @@ function workHTML() {
       </section>
       <div class="controls">
         <button class="btn primary big" data-act="play" id="btn-play">${w.playing ? '■ 止める' : '▶ 鳴らす'}</button>
-        <button class="btn" data-act="speed" id="btn-speed">速さ ×${app.save.settings.speed}</button>
-        <button class="btn" data-act="skip">${w.playing ? '結果へ' : '飛ばして結果'}</button>
-        <button class="btn" data-act="undo" ${w.hist.length ? '' : 'disabled'}>元に戻す</button>
+        <button class="btn" data-act="speed" id="btn-speed"><span class="lg">速さ </span>×${app.save.settings.speed}</button>
+        <button class="btn" data-act="skip">${w.playing ? '結果へ' : '<span class="lg">飛ばして</span>結果'}</button>
+        <button class="btn" data-act="undo" ${w.hist.length ? '' : 'disabled'}><span class="lg">元に</span>戻す</button>
         <button class="btn" data-act="clear">全部外す</button>
       </div>
     </div>`;
+}
+
+// スマホで箱の上に出す短い条件（決まりと和音の倍率。いつも見える所に）
+function miniCondHTML(c) {
+  const chips = [`${c.L}拍`, `軸${c.K}つ`, ...(c.rules || []).map((r) => { const l = ruleLabel(r); return `${l.name}：${l.text}`; })];
+  const chord = [1, 2, 3, 4, 5].filter((n) => n <= Math.max(c.K, 4)).map((n) => `${n}つ×${chordMult(n)}`).join(' ');
+  return chips.map((x) => `<span class="chip">${esc(x)}</span>`).join('') + `<span class="chip chord">和音 ${chord}</span>`;
 }
 
 function axleHTML(i) {
@@ -612,7 +620,7 @@ function doAct(act) {
       const s = { 1: 2, 2: 4, 4: 1 }[app.save.settings.speed] || 1;
       app.save.settings.speed = s; persist();
       if (w.playing) w.playing.setSpeed(s);
-      $('#btn-speed').textContent = `速さ ×${s}`;
+      $('#btn-speed').innerHTML = `<span class="lg">速さ </span>×${s}`;
       break;
     }
     case 'skip':
