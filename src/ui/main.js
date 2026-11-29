@@ -1,7 +1,7 @@
 // 画面。決まり（src/core）を呼ぶだけ。点の計算はここでしない。
 import { COMMISSIONS, CHAPTERS, commissionById } from '../data/commissions.js';
 import { STARS } from '../data/stars.js';
-import { BELL_KINDS, GEAR_KINDS, PITCHES, PITCH_COLORS, CHORD_NAMES, chordMult, bellLabel, gearLabel, ruleLabel, withDefaults } from '../data/pieces.js';
+import { BELL_KINDS, GEAR_KINDS, RULE_KINDS, PITCHES, PITCH_COLORS, CHORD_NAMES, chordMult, bellLabel, gearLabel, ruleLabel, withDefaults } from '../data/pieces.js';
 import { play } from '../core/sim.js';
 import { starsOf, isPerfect, isOpen, nextCommission, totalStars, recordScore } from '../core/progress.js';
 import { gearSVG, gearPath, bellSVG, titleGears } from './art.js';
@@ -16,6 +16,16 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const fmt = (n) => Math.floor(n).toLocaleString('ja-JP');
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+// 鐘・歯車・決まりの種類ごとに、初めて出る依頼と、その札（図鑑と「新」の印）
+const FIRST = {};
+for (const c of COMMISSIONS) {
+  for (const b of c.bells) if (!FIRST['bell:' + b.kind]) FIRST['bell:' + b.kind] = { id: c.id, piece: b };
+  for (const g of c.gears) if (!FIRST['gear:' + g.kind]) FIRST['gear:' + g.kind] = { id: c.id, piece: g };
+  for (const r of c.rules) if (!FIRST['rule:' + r.kind]) FIRST['rule:' + r.kind] = { id: c.id, piece: r };
+}
+const isNew = (c, key) => FIRST[key]?.id === c.id && !['bell:suzu', 'gear:fixed'].includes(key);
+const NEW_MARK = '<span class="pc-new" title="この依頼で初めて出る">新</span>';
 
 const app = {
   save: load(),
@@ -56,6 +66,7 @@ function titleHTML() {
     <div class="title-btns">
       <button class="btn primary big" data-act="start">${any ? '続きから' : 'はじめる'}</button>
       <button class="btn" data-act="help">遊び方</button>
+      <button class="btn" data-act="book">図鑑</button>
       <button class="btn" data-act="settings">設定</button>
     </div>
     <p class="ver">版 ${VERSION}・★ ${totalStars(app.save.progress)} / ${COMMISSIONS.length * 3}</p>
@@ -72,7 +83,9 @@ function listHTML() {
     const cs = COMMISSIONS.filter((c) => c.chapter === ch.id);
     if (!cs.length) continue;
     const open = isOpen(cs[0].id, pr);
-    h += `<section class="chap${open ? '' : ' locked'}"><h3>${ch.id}章 ${esc(ch.title)}</h3><p class="chap-text">${open ? esc(ch.text) : '前の章の最後の依頼で ★1 を取ると開く'}</p><div class="cards">`;
+    const chStars = cs.reduce((n, c) => n + starsOf(c.id, pr[c.id]?.best ?? 0), 0);
+    const chPerf = cs.filter((c) => isPerfect(c.id, pr[c.id]?.best ?? 0)).length;
+    h += `<section class="chap${open ? '' : ' locked'}"><h3>${ch.id}章 ${esc(ch.title)}<span class="chap-stat">★ ${chStars} / ${cs.length * 3}${chPerf ? `　♛ ${chPerf}` : ''}</span></h3><p class="chap-text">${open ? esc(ch.text) : '前の章の最後の依頼で ★1 を取ると開く'}</p><div class="cards">`;
     for (const c of cs) {
       const o = isOpen(c.id, pr);
       const best = pr[c.id]?.best ?? 0;
@@ -117,15 +130,16 @@ function workHTML() {
       <button class="btn" data-act="list">← 一覧</button>
       <h2><span class="cid">${c.id}</span> ${esc(c.title)}</h2>
       <div class="goal">${goal}<span class="goal-best">一番 ${best ? fmt(best) : '—'}${isPerfect(c.id, best) ? ' <i class="crown">♛</i>' : ''}</span></div>
+      <button class="btn small" data-act="book" aria-label="図鑑"><span class="lg">図鑑</span><span class="sm">図</span></button>
       <button class="btn small" data-act="help" aria-label="遊び方"><span class="lg">遊び方</span><span class="sm">？</span></button>
     </header>
     <div class="work">
       <aside class="info">
-        <div class="req"><p class="from">${esc(c.from)}より</p><p>${esc(c.text)}</p>${c.teach ? `<p class="teach">${esc(c.teach)}</p>` : ''}</div>
+        <div class="req"><p class="from">${esc(c.from)}より</p><p>${esc(c.text)}</p>${c.teach ? `<p class="teach">${esc(c.teach)}</p>` : ''}${hintHTML()}</div>
         <div class="rules"><h4>決まり</h4><ul>
           <li><b>曲の長さ</b> ${c.L}拍（×1 で ${Math.round(c.L * 0.45)}秒）</li>
           <li><b>軸</b> ${c.K}つ（どの軸につけても同じ）</li>
-          ${(c.rules || []).map((r) => { const l = ruleLabel(r); return `<li class="rule-${r.kind}"><b>${esc(l.name)}</b> ${esc(l.text)}</li>`; }).join('')}
+          ${(c.rules || []).map((r) => { const l = ruleLabel(r); return `<li class="rule-${r.kind}">${isNew(c, 'rule:' + r.kind) ? NEW_MARK : ''}<b>${esc(l.name)}</b> ${esc(l.text)}</li>`; }).join('')}
         </ul></div>
         <div class="chordtab"><h4>和音の倍率</h4><p class="small">同じ拍に鳴った鐘の数</p><table><tr>${[1, 2, 3, 4, 5, 6].filter((n) => n <= Math.max(c.K, 2) || n <= 4).map((n) => `<td><span class="cn">${n}つ</span><span class="cx">×${chordMult(n)}</span></td>`).join('')}</tr></table>
           <p class="small formula">点 ＝ 音の合計 × 和音の倍率${(c.rules || []).some((r) => ['strong', 'claps', 'finale'].includes(r.kind)) ? ' × 決まり' : ''}</p></div>
@@ -153,6 +167,30 @@ function workHTML() {
         <button class="btn" data-act="clear">全部外す</button>
       </div>
     </div>`;
+}
+
+// ヒント：1段目は考え方、2段目は AI の一番から1組（答えに近いので段を分ける）
+function hintHTML() {
+  const w = app.work;
+  const c = w.c;
+  const lv = w.hint || 0;
+  if (!c.hint) return '';
+  if (lv === 0) return '<div class="hint"><button class="btn small" data-act="hint">ヒントを見る</button></div>';
+  let h = `<div class="hint"><p class="hint-text"><b>ヒント</b> ${esc(c.hint)}</p>`;
+  if (lv === 1) return h + '<button class="btn small" data-act="hint">もっと（AI の一番から1組）</button></div>';
+  const pair = hintPair();
+  if (pair) {
+    const gl = gearLabel(c.gears[pair[0]]);
+    const bl = bellLabel(c.bells[pair[1]]);
+    h += `<p class="hint-text"><b>AI の一番では</b> 「${esc(gl.name === '歯車' ? '' : gl.name + '・')}${esc(gl.text)}」の歯車に ${esc(bl.pitch)}の${esc(bl.name)}。${(STARS[c.id]?.build || []).length < c.K ? `（一番は軸を${STARS[c.id].build.length}つだけ使う）` : ''}</p>`;
+  } else h += '<p class="hint-text">今の組み方は、AI の一番と同じ組をもう全部使っている。</p>';
+  return h + '</div>';
+}
+// AI の一番の組のうち、今の組み方にまだない1組（見せるたびに同じ物）
+function hintPair() {
+  const w = app.work;
+  const best = STARS[w.c.id]?.build || [];
+  return best.find(([g, b]) => !w.build.some((a) => a.gear === g && a.bell === b)) || null;
 }
 
 // スマホで箱の上に出す短い条件（決まりと和音の倍率。いつも見える所に）
@@ -199,7 +237,7 @@ function gearCardHTML(g, i) {
   const sel = w.sel && w.sel.type === 'gear' && w.sel.idx === i;
   const l = gearLabel(g);
   return `<button class="piece gear-piece${at >= 0 ? ' used' : ''}${sel ? ' sel' : ''}" data-piece="gear:${i}" title="${esc(l.name + '：' + l.text)}">
-    ${gearSVG(g.p, { size: 46, kind: g.kind })}<span class="pc-text">${esc(l.text)}</span>${at >= 0 ? `<span class="pc-at">軸${at + 1}</span>` : ''}</button>`;
+    ${isNew(w.c, 'gear:' + g.kind) ? NEW_MARK : ''}${gearSVG(g.p, { size: 46, kind: g.kind })}<span class="pc-text">${esc(l.text)}</span>${at >= 0 ? `<span class="pc-at">軸${at + 1}</span>` : ''}</button>`;
 }
 
 function bellCardHTML(b0, i) {
@@ -209,7 +247,7 @@ function bellCardHTML(b0, i) {
   const sel = w.sel && w.sel.type === 'bell' && w.sel.idx === i;
   const l = bellLabel(b);
   return `<button class="piece bell-piece${at >= 0 ? ' used' : ''}${sel ? ' sel' : ''}" data-piece="bell:${i}" style="--pc:${PITCH_COLORS[b.pitch]}">
-    ${bellSVG(b.kind, b.pitch, { size: 40 })}<span class="pc-name"><b>${esc(l.pitch)}</b> ${esc(l.name)}</span><span class="pc-text">${esc(l.text)}</span>${at >= 0 ? `<span class="pc-at">軸${at + 1}</span>` : ''}</button>`;
+    ${isNew(w.c, 'bell:' + b.kind) ? NEW_MARK : ''}${bellSVG(b.kind, b.pitch, { size: 40 })}<span class="pc-name"><b>${esc(l.pitch)}</b> ${esc(l.name)}</span><span class="pc-text">${esc(l.text)}</span>${at >= 0 ? `<span class="pc-at">軸${at + 1}</span>` : ''}</button>`;
 }
 
 function selbarHTML() {
@@ -558,7 +596,40 @@ function closeDialog() {
 }
 
 function showHelp() {
-  openDialog(`<div class="dlg-box help"><div class="dlg-head"><h3>遊び方</h3><button class="btn small" data-act="close-dlg">閉じる</button></div><div class="dlg-scroll">${helpHTML()}</div></div>`, 'help');
+  openDialog(`<div class="dlg-box help"><div class="dlg-head"><h3>遊び方</h3><button class="btn small" data-act="close-dlg">閉じる</button></div><div class="dlg-scroll">${helpHTML(openChapter())}</div></div>`, 'help');
+}
+
+// 図鑑：出会った物（その依頼が開いている物）だけ見せる
+function bookHTML() {
+  const pr = app.save.progress;
+  const entry = (key, title, svg, text) => {
+    const f = FIRST[key];
+    const open = f && isOpen(f.id, pr);
+    if (!open) return `<div class="book-item locked"><div class="bi-pic">？</div><div><b>？？？</b><p class="small muted">${f ? f.id + ' で出会う' : ''}</p></div></div>`;
+    return `<div class="book-item"><div class="bi-pic">${svg}</div><div><b>${esc(title)}</b><p>${esc(text)}</p><p class="small muted">初めて出る依頼：${f.id}</p></div></div>`;
+  };
+  const bells = Object.keys(BELL_KINDS).map((k) => {
+    const f = FIRST['bell:' + k];
+    const b = withDefaults(f ? f.piece : { kind: k, pitch: 0 });
+    return entry('bell:' + k, BELL_KINDS[k].name, bellSVG(k, b.pitch, { size: 44 }), k === 'suzu' ? '音 1〜3（札に書いてある）' : bellLabel(b).text);
+  }).join('');
+  const gears = Object.keys(GEAR_KINDS).map((k) => {
+    const f = FIRST['gear:' + k];
+    const g = f ? f.piece : { kind: k, p: 3 };
+    return entry('gear:' + k, GEAR_KINDS[k].name, gearSVG(g.p, { size: 48, kind: k }), k === 'fixed' ? '数の拍ごとに1回鳴る（3なら 3・6・9…拍目）' : gearLabel(g).text);
+  }).join('');
+  const rules = Object.keys(RULE_KINDS).map((k) => {
+    const f = FIRST['rule:' + k];
+    return f ? entry('rule:' + k, RULE_KINDS[k].name, '<span class="bi-rule">決</span>', ruleLabel(f.piece).text + '（依頼によって数がちがう）') : '';
+  }).join('');
+  const chord = [1, 2, 3, 4, 5, 6].map((n) => `${n}つ ×${chordMult(n)}`).join('・');
+  return `<section><h4>和音の倍率</h4><p>${chord}</p></section>
+    <section><h4>鐘</h4><div class="book-grid">${bells}</div></section>
+    <section><h4>歯車</h4><div class="book-grid">${gears}</div></section>
+    <section><h4>決まり</h4><div class="book-grid">${rules}</div></section>`;
+}
+function showBook() {
+  openDialog(`<div class="dlg-box help book"><div class="dlg-head"><h3>図鑑</h3><button class="btn small" data-act="close-dlg">閉じる</button></div><div class="dlg-scroll">${bookHTML()}</div></div>`, 'book');
 }
 
 function showSettings() {
@@ -607,6 +678,8 @@ function doAct(act) {
     case 'title': go('title'); break;
     case 'list': closeDialogQuiet(); go('list'); break;
     case 'help': showHelp(); break;
+    case 'book': showBook(); break;
+    case 'hint': if (w) { w.hint = Math.min(2, (w.hint || 0) + 1); render(); } break;
     case 'settings': showSettings(); break;
     case 'close-dlg': closeDialog(); break;
     case 'wipe': confirmWipe(); break;
@@ -657,3 +730,13 @@ window.addEventListener('resize', () => {
 
 $('#app').classList.remove('is-playing');
 render();
+
+// 開いている一番大きい章（遊び方の章ごとの説明に使う）
+function openChapter() {
+  let n = 1;
+  for (const ch of CHAPTERS) {
+    const first = COMMISSIONS.find((c) => c.chapter === ch.id);
+    if (first && isOpen(first.id, app.save.progress)) n = Math.max(n, ch.id);
+  }
+  return n;
+}
