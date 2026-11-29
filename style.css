@@ -308,3 +308,15 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   .selbar { font-size: 13px; }
   .title h1 { font-size: 44px; }
 }
+
+/* 広い PC：手元を右の列に置き、手元の札がいつも見えるように（確かめ 10） */
+@media (min-width: 1200px) {
+  .work {
+    grid-template-columns: 280px minmax(0, 1fr) 320px;
+    grid-template-areas: "info box tray" "info controls tray" "info sel tray";
+    max-width: 1600px;
+  }
+  .tray { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow-y: auto; }
+  .tray .pieces { gap: 6px; }
+  .axle { width: 118px; }
+}
