@@ -133,7 +133,8 @@ b.zero, .zero { color: var(--warn); }
 .axle { width: 138px; background: rgba(255, 240, 210, .07); border-radius: 12px; padding: 6px 6px 8px; display: flex; flex-direction: column; align-items: center; border: 2px solid transparent; }
 .axle.target { border-color: rgba(236, 213, 146, .55); border-style: dashed; }
 .slot { width: 100%; display: flex; justify-content: center; align-items: center; border-radius: 10px; cursor: pointer; border: 2px solid transparent; }
-.slot.filled { touch-action: none; }
+.slot.filled { touch-action: pan-y; -webkit-touch-callout: none; }
+.held { outline: 3px solid var(--brass, #c9a227); outline-offset: 2px; }
 .slot.sel { border-color: var(--brass-l); background: rgba(236, 213, 146, .18); }
 .bell-slot { height: 64px; }
 .gear-slot { height: 112px; }
@@ -201,7 +202,7 @@ b.zero, .zero { color: var(--warn); }
 .tray-row + .tray-row { margin-top: 8px; }
 .tray h4 { margin: 0 0 6px; font-size: 14px; }
 .pieces { display: flex; flex-wrap: wrap; gap: 8px; }
-.piece { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 2px solid var(--paper3); background: #fffaf0; border-radius: 10px; padding: 6px 6px 8px; cursor: pointer; touch-action: none; }
+.piece { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 2px solid var(--paper3); background: #fffaf0; border-radius: 10px; padding: 6px 6px 8px; cursor: pointer; touch-action: pan-y; -webkit-touch-callout: none; }
 .gear-piece { width: 92px; }
 .gear-piece .pc-text { font-size: 12px; }
 .bell-piece { width: 132px; border-top: 6px solid var(--pc); }

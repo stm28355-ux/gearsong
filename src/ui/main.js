@@ -6,7 +6,7 @@ import { play, validateBuild } from '../core/sim.js';
 import { starsOf, isPerfect, isOpen, nextCommission, totalStars, recordScore } from '../core/progress.js';
 import { gearSVG, gearPath, bellSVG, titleGears } from './art.js';
 import { staffSVG, beatXY, STAFF } from './staff.js';
-import { createPlayer, axleAngle } from './player.js';
+import { createPlayer, axleAngle, BEAT_MS } from './player.js';
 import { ringChord, blip, setVolume } from './sound.js';
 import { load, store, wipe, defaultSave } from './save.js';
 import { VERSION } from '../version.js';
@@ -398,12 +398,36 @@ document.addEventListener('pointerdown', (e) => {
   const t = targetFrom(e.target);
   if (!t || t.kind === 'tray') return;
   if (t.kind === 'slot' && app.work.build[t.axle][t.slot] == null) return;
-  drag = { t, x: e.clientX, y: e.clientY, moving: false, ghost: null, el: e.target.closest('[data-piece],[data-slot]') };
+  const d = { t, x: e.clientX, y: e.clientY, moving: false, ghost: null, el: e.target.closest('[data-piece],[data-slot]') };
+  // 指のときは長押し（0.22秒）で持つ。その前に動いたら画面を流す
+  if (e.pointerType === 'touch') {
+    d.touch = true;
+    d.armed = false;
+    d.timer = setTimeout(() => { if (drag === d) { d.armed = true; d.el?.classList.add('held'); navigator.vibrate?.(10); } }, 220);
+  }
+  drag = d;
 });
+function dropDrag() {
+  if (!drag) return;
+  clearTimeout(drag.timer);
+  drag.el?.classList.remove('held');
+  if (drag.ghost) drag.ghost.remove();
+  document.body.classList.remove('dragging');
+  drag = null;
+}
+// 長押しで持ったあとは画面を流さない
+document.addEventListener('touchmove', (e) => { if (drag && (drag.armed || drag.moving)) e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', (e) => { if (drag?.touch) e.preventDefault(); });
 document.addEventListener('pointermove', (e) => {
   if (!drag) return;
   const d = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
-  if (!drag.moving && d > 6) {
+  if (drag.touch && !drag.armed && !drag.moving) {
+    if (d > 6) dropDrag(); // 長押しの前に動いた → 流す
+    return;
+  }
+  if (!drag.moving && d > (drag.touch ? 2 : 6)) {
+    clearTimeout(drag.timer);
+    drag.el?.classList.remove('held');
     drag.moving = true;
     const w = app.work;
     // 持った札を選ぶ
@@ -430,6 +454,8 @@ document.addEventListener('pointermove', (e) => {
 document.addEventListener('pointerup', (e) => {
   if (!drag) return;
   const d = drag;
+  clearTimeout(d.timer);
+  d.el?.classList.remove('held');
   drag = null;
   if (!d.moving) return; // ただの押す → click で扱う
   d.ghost.remove();
@@ -443,9 +469,8 @@ document.addEventListener('pointerup', (e) => {
   else { app.work.sel = null; render(); }
 });
 document.addEventListener('pointercancel', () => {
-  if (drag?.ghost) drag.ghost.remove();
-  document.body.classList.remove('dragging');
-  drag = null;
+  if (drag?.moving) { app.work.sel = null; render(); }
+  dropDrag();
 });
 let suppressClick = false;
 
@@ -517,7 +542,9 @@ function spinGears(tau) {
     const rot = document.getElementById(`rot-${i}`);
     if (!rot || !ax || a.bell == null) return;
     const { frac, span } = axleAngle(ax, tau);
-    rot.setAttribute('transform', `rotate(${(frac * 360).toFixed(1)})`);
+    // 1回まわるのが 0.5 秒より速いと目で追えないので、まわさずピンを上に置いたまま（鳴るときに鐘が揺れて光る）
+    const fast = span && span * BEAT_MS / (app.save.settings.speed || 1) < 500;
+    rot.setAttribute('transform', `rotate(${fast ? 0 : (frac * 360).toFixed(1)})`);
     const g = w.c.gears[a.gear];
     if (g.kind !== 'fixed' && span && w.spans[i] !== span) {
       w.spans[i] = span;
