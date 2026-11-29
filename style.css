@@ -320,3 +320,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   .tray .pieces { gap: 6px; }
   .axle { width: 118px; }
 }
+
+/* スマホ：点の帯は下のボタンの帯に隠れないよう、その上に止まる（確かめ 5） */
+@media (max-width: 760px) {
+  .readout { position: sticky; bottom: 68px; z-index: 5; box-shadow: 0 -2px 8px #0005; }
+}
