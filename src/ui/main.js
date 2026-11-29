@@ -182,7 +182,9 @@ function hintHTML() {
   if (pair) {
     const gl = gearLabel(c.gears[pair[0]]);
     const bl = bellLabel(c.bells[pair[1]]);
-    h += `<p class="hint-text"><b>AI の一番では</b> 「${esc(gl.name === '歯車' ? '' : gl.name + '・')}${esc(gl.text)}」の歯車に ${esc(bl.pitch)}の${esc(bl.name)}。${(STARS[c.id]?.build || []).length < c.K ? `（一番は軸を${STARS[c.id].build.length}つだけ使う）` : ''}</p>`;
+    const gg = c.gears[pair[0]];
+    const gname = `${gl.name}${gg.p}${gg.q ? '/' + gg.q : ''}`;
+    h += `<p class="hint-text"><b>AI の一番では</b> ${esc(gname)} に ${esc(bl.pitch)}の${esc(bl.name)}。${(STARS[c.id]?.build || []).length < c.K ? `（一番は軸を${STARS[c.id].build.length}つだけ使う）` : ''}</p>`;
   } else h += '<p class="hint-text">今の組み方は、AI の一番と同じ組をもう全部使っている。</p>';
   return h + '</div>';
 }
