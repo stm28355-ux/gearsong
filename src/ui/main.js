@@ -2,7 +2,7 @@
 import { COMMISSIONS, CHAPTERS, commissionById } from '../data/commissions.js';
 import { STARS } from '../data/stars.js';
 import { BELL_KINDS, GEAR_KINDS, RULE_KINDS, PITCHES, PITCH_COLORS, CHORD_NAMES, chordMult, bellLabel, gearLabel, ruleLabel, withDefaults } from '../data/pieces.js';
-import { play } from '../core/sim.js';
+import { play, validateBuild } from '../core/sim.js';
 import { starsOf, isPerfect, isOpen, nextCommission, totalStars, recordScore } from '../core/progress.js';
 import { gearSVG, gearPath, bellSVG, titleGears } from './art.js';
 import { staffSVG, beatXY, STAFF } from './staff.js';
@@ -109,6 +109,8 @@ function openWork(id) {
   let build = empty();
   const src = rec?.cur || rec?.build;
   if (src) src.forEach((a, i) => { if (i < c.K && a) build[i] = { gear: a.gear ?? null, bell: a.bell ?? null }; });
+  // 依頼の札が変わった版の古い保存は、組み方だけ捨てる（開けなくならないように）
+  if (validateBuild(c, build).length) build = empty();
   app.work = { c, build, sel: null, hist: [], res: play(c, build), playing: null, shown: 0, msg: '' };
   app.save.lastId = id;
   persist();
@@ -141,8 +143,8 @@ function workHTML() {
           <li><b>軸</b> ${c.K}つ（どの軸につけても同じ）</li>
           ${(c.rules || []).map((r) => { const l = ruleLabel(r); return `<li class="rule-${r.kind}">${isNew(c, 'rule:' + r.kind) ? NEW_MARK : ''}<b>${esc(l.name)}</b> ${esc(l.text)}</li>`; }).join('')}
         </ul></div>
-        <div class="chordtab"><h4>和音の倍率</h4><p class="small">同じ拍に鳴った鐘の数</p><table><tr>${[1, 2, 3, 4, 5, 6].filter((n) => n <= Math.max(c.K, 2) || n <= 4).map((n) => `<td><span class="cn">${n}つ</span><span class="cx">×${chordMult(n)}</span></td>`).join('')}</tr></table>
-          <p class="small formula">点 ＝ 音の合計 × 和音の倍率${(c.rules || []).some((r) => ['strong', 'claps', 'finale'].includes(r.kind)) ? ' × 決まり' : ''}</p></div>
+        <div class="chordtab"><h4>和音の倍率</h4><p class="small">同じ拍に鳴った鐘の数</p><table><tr>${[1, 2, 3, 4, 5, 6, 7, 8].filter((n) => n <= maxChord(c)).map((n) => `<td><span class="cn">${n}つ</span><span class="cx">×${chordMult(n)}</span></td>`).join('')}</tr></table>
+          <p class="small formula">点 ＝ 音の合計 × 和音の倍率${(c.rules || []).some((r) => ['strong', 'claps', 'finale'].includes(r.kind)) || c.bells.some((b) => ['shime', 'yobi'].includes(b.kind)) ? ' × 決まり・鐘の効果' : ''}</p></div>
       </aside>
       <section class="box">
         <div class="mini-cond">${miniCondHTML(c)}</div>
@@ -163,8 +165,8 @@ function workHTML() {
         <button class="btn primary big" data-act="play" id="btn-play">${w.playing ? '■ 止める' : '▶ 鳴らす'}</button>
         <button class="btn" data-act="speed" id="btn-speed"><span class="lg">速さ </span>×${app.save.settings.speed}</button>
         <button class="btn" data-act="skip">${w.playing ? '結果へ' : '<span class="lg">飛ばして</span>結果'}</button>
-        <button class="btn" data-act="undo" ${w.hist.length ? '' : 'disabled'}><span class="lg">元に</span>戻す</button>
-        <button class="btn" data-act="clear">全部外す</button>
+        <button class="btn" data-act="undo" ${w.hist.length && !w.playing ? '' : 'disabled'}><span class="lg">元に</span>戻す</button>
+        <button class="btn" data-act="clear" ${w.playing ? 'disabled' : ''}>全部外す</button>
       </div>
     </div>`;
 }
@@ -195,11 +197,17 @@ function hintPair() {
   return best.find(([g, b]) => !w.build.some((a) => a.gear === g && a.bell === b)) || null;
 }
 
+// その依頼で出せる一番大きい和音（ふたごがねは2つ分）。表は4つまでは必ず出す
+function maxChord(c) {
+  const tw = c.bells.filter((b) => b.kind === 'futago').length;
+  return Math.max(4, Math.min(8, c.K + Math.min(tw, c.K)));
+}
+
 // スマホで箱の上に出す短い条件（決まりと和音の倍率。いつも見える所に）
 function miniCondHTML(c) {
   const chips = [`${c.L}拍`, `軸${c.K}つ`, ...(c.rules || []).map((r) => { const l = ruleLabel(r); return `${l.name}：${l.text}`; })];
-  const chord = [1, 2, 3, 4, 5].filter((n) => n <= Math.max(c.K, 4)).map((n) => `${n}つ×${chordMult(n)}`).join(' ');
-  return chips.map((x) => `<span class="chip">${esc(x)}</span>`).join('') + `<span class="chip chord">和音 ${chord}</span>`;
+  const chord = [1, 2, 3, 4, 5, 6, 7, 8].filter((n) => n <= maxChord(c)).map((n) => `${n}つ×${chordMult(n)}`).join(' ');
+  return (c.teach ? `<p class="mini-teach">${esc(c.teach)}</p>` : '') + chips.map((x) => `<span class="chip">${esc(x)}</span>`).join('') + `<span class="chip chord">和音 ${chord}</span>`;
 }
 
 function axleHTML(i) {
@@ -263,7 +271,7 @@ function selbarHTML() {
   const c = w.c;
   const piece = w.sel.type === 'gear' ? gearLabel(c.gears[w.sel.idx]).text : (() => { const l = bellLabel(c.bells[w.sel.idx]); return `${l.pitch} ${l.name}`; })();
   const from = w.sel.axle != null ? `（軸${w.sel.axle + 1}）` : '';
-  return `<span>選んでいる：<b>${esc(piece)}</b>${from} ─ 軸を押すとつく${w.sel.axle != null ? '。手元を押すと外す' : ''}</span><button class="btn small" data-act="desel">選ぶのをやめる</button>`;
+  return `<span>選んでいる：<b>${esc(piece)}</b>${from} ─ 軸を押すとつく${w.sel.axle != null ? '。手元に落としても外れる' : ''}</span>${w.sel.axle != null ? '<button class="btn small" data-act="unplace">外す</button>' : ''}<button class="btn small" data-act="desel">選ぶのをやめる</button>`;
 }
 
 function afterWorkRender() {
@@ -286,7 +294,11 @@ function updateReadout(t, score, beat) {
   const rs = $('#ro-score');
   if (rt) rt.textContent = t;
   if (rs) rs.textContent = fmt(score);
-  if (beat !== null && beat !== undefined) $('#ro-calc').innerHTML = calcHTML(beat);
+  const rc = $('#ro-calc');
+  if (!rc || beat === null || beat === undefined) return;
+  if (!beat.count && rc.innerHTML) { rc.classList.add('rest'); return; }
+  rc.classList.remove('rest');
+  rc.innerHTML = calcHTML(beat);
 }
 
 function calcHTML(b) {
@@ -424,7 +436,7 @@ document.addEventListener('pointerup', (e) => {
   suppressClick = true;
   setTimeout(() => { suppressClick = false; }, 0);
   if (t && (t.kind === 'slot')) placeSel(t.axle);
-  else if (t && t.kind === 'tray') removeSel();
+  else if (t && (t.kind === 'tray' || t.kind === 'piece')) removeSel();
   else { app.work.sel = null; render(); }
 });
 document.addEventListener('pointercancel', () => {
@@ -438,6 +450,7 @@ let suppressClick = false;
 function stopPlaying() {
   const w = app.work;
   if (w && w.playing) { w.playing.stop(); w.playing = null; }
+  $('#app')?.classList.remove('is-playing');
 }
 
 function startPlay() {
@@ -449,6 +462,9 @@ function startPlay() {
     return;
   }
   w.sel = null;
+  $('.sel').forEach((e) => e.classList.remove('sel'));
+  $('.target').forEach((e) => e.classList.remove('target'));
+  w.spans = [];
   w.res = play(w.c, w.build);
   const res = w.res;
   let score = 0;
@@ -476,6 +492,8 @@ function startPlay() {
       updateReadout(res.stoppedAt != null ? res.stoppedAt - 1 : w.c.L, total, null);
       w.playing = null;
       $('#app').classList.remove('is-playing');
+      render();
+      updateReadout(res.stoppedAt != null ? res.stoppedAt - 1 : w.c.L, total, null);
       finishSong(total);
     },
   });
@@ -483,6 +501,7 @@ function startPlay() {
   $('#btn-play').textContent = '■ 止める';
   $('[data-act="skip"]').textContent = '結果へ';
   $('#selbar').innerHTML = selbarHTML();
+  for (const b of $('[data-act=undo],[data-act=clear]')) b.disabled = true;
   $('#app').classList.add('is-playing');
   $('#ro-calc').innerHTML = '';
 }
@@ -497,8 +516,8 @@ function spinGears(tau) {
     const { frac, span } = axleAngle(ax, tau);
     rot.setAttribute('transform', `rotate(${(frac * 360).toFixed(1)})`);
     const g = w.c.gears[a.gear];
-    if (g.kind !== 'fixed' && span && w[`span${i}`] !== span) {
-      w[`span${i}`] = span;
+    if (g.kind !== 'fixed' && span && w.spans[i] !== span) {
+      w.spans[i] = span;
       const gn = document.getElementById(`gn-${i}`);
       if (gn) gn.textContent = span;
       const gp = document.getElementById(`gp-${i}`);
@@ -594,7 +613,7 @@ function openDialog(inner, kind = '') {
 function closeDialog() {
   $('#dialog-root').innerHTML = '';
   app.dialog = null;
-  if (app.screen === 'work') render();
+  if (app.screen === 'work' && !app.work?.playing) render();
 }
 
 function showHelp() {
@@ -681,12 +700,13 @@ function doAct(act) {
     case 'list': closeDialogQuiet(); go('list'); break;
     case 'help': showHelp(); break;
     case 'book': showBook(); break;
-    case 'hint': if (w) { w.hint = Math.min(2, (w.hint || 0) + 1); render(); } break;
+    case 'hint': if (w) { w.hint = Math.min(2, (w.hint || 0) + 1); const el = $('.hint'); if (el) el.outerHTML = hintHTML(); } break;
     case 'settings': showSettings(); break;
     case 'close-dlg': closeDialog(); break;
     case 'wipe': confirmWipe(); break;
     case 'wipe-yes': wipe(); app.save = defaultSave(); setVolume(app.save.settings.volume); closeDialogQuiet(); go('title'); break;
     case 'next': { const n = nextCommission(w.c.id); closeDialogQuiet(); if (n) go('work', n.id); break; }
+    case 'unplace': if (w && !w.playing) removeSel(); break;
     case 'desel': if (w) { w.sel = null; render(); } break;
     case 'play':
       if (w.playing) { stopPlaying(); $('#app').classList.remove('is-playing'); render(); } else startPlay();
@@ -707,9 +727,11 @@ function doAct(act) {
       }
       break;
     case 'undo':
+      if (w.playing) break;
       if (w.hist.length) { w.build = w.hist.pop(); w.sel = null; w.res = play(w.c, w.build); app.save.progress[w.c.id] = { ...(app.save.progress[w.c.id] || { best: 0 }), cur: w.build.map((a) => ({ ...a })) }; persist(); render(); }
       break;
     case 'clear':
+      if (w.playing) break;
       if (w.build.some((a) => a.gear != null || a.bell != null)) changeBuild((b) => b.forEach((a) => { a.gear = null; a.bell = null; }));
       break;
     default: break;

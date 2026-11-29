@@ -56,8 +56,8 @@ for (const c of list) {
   let s1 = nice(opt * 0.55);
   const s2 = nice(opt * 0.8);
   const s3 = nice(opt * 0.95);
-  // ひと手ずつのボットが届かなければ下げる（ただし一番の35%より下げない）
-  if (gr.score < s1) s1 = nice(Math.max(gr.score, opt * 0.35));
+  // ひと手ずつのボットが届かなければ下げる（ただし一番の15%より下げない。★1 は次を開く鍵）
+  if (gr.score < s1) s1 = nice(Math.max(gr.score, opt * 0.15));
   const sc = s.scores;
   const sh = (x) => (sc ? (shareAtLeast(sc, x) * 100).toFixed(1) + '%' : '-');
   rows.push({

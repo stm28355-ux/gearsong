@@ -64,7 +64,7 @@ export const COMMISSIONS = [
   },
   {
     id: '2-3', chapter: 2, title: 'ひとりがね', from: '灯台守',
-    text: 'ひとりがねは、ひとりで鳴ると5倍。ほかと重ならない歯車は？',
+    text: 'ひとりがねは、ひとりで鳴ると5倍。ひとりで鳴る回数が一番多い歯車は？',
     L: 36, K: 3, gears: [g(2), g(3), g(4), g(5), g(6)], bells: [suzu(0, 2), suzu(4, 2), bell('hitori', 2)], rules: [],
   },
   {
@@ -74,7 +74,7 @@ export const COMMISSIONS = [
   },
   {
     id: '2-5', chapter: 2, title: '重ならない工夫', from: '図書館の司書',
-    text: 'ひとりがねを2つ。ほかの鐘とも、おたがいとも、重ならないように。',
+    text: 'ひとりがねが2つ。ひとりで鳴る拍が一番多くなる歯車は？ 全部はよけられない。',
     L: 40, K: 4, gears: [g(2), g(3), g(4), g(5), g(7), g(8)], bells: [suzu(0, 2), suzu(4, 1), bell('hitori', 2), bell('hitori', 6)], rules: [],
   },
   {
@@ -182,7 +182,7 @@ export const COMMISSIONS = [
   },
   {
     id: '5-4', chapter: 5, title: '少ない打ち方', from: '山の上の修道院',
-    text: 'ぜんまいは18回。かなづちと、大きな和音だけで鳴らしたい。',
+    text: 'ぜんまいは18回。少ない打ち方で、大きな和音だけを鳴らしたい。',
     L: 48, K: 4, gears: [g(2), g(3), g(4), g(6), g(8), g(12), g(16)], bells: [bell('kanazuchi', 1), bell('ookane', 7), suzu(0, 3), bell('shizuku', 4), bell('hibiki', 2)],
     rules: [{ kind: 'spring', s: 18 }, { kind: 'finale', x: 5 }],
   },
@@ -194,7 +194,7 @@ export const COMMISSIONS = [
   },
   {
     id: '5-6', chapter: 5, title: '星祭りのオルゴール', from: '町じゅうのみんな',
-    text: '今までの鐘と歯車を全部使う、一番長い曲。',
+    text: '今までの鐘と歯車がたくさん入った、一番長い曲。',
     L: 64, K: 6, gears: [g(2), g(3), g(4), g(6), g(8), fast(8), alt(2, 3), slow(1)],
     bells: [bell('sodachi', 2), bell('hibiki', 5), bell('kanazuchi', 1), bell('shime', 7), bell('yobi', 0, { call: 4 }), suzu(4, 2), bell('futago', 3), bell('kagami', 6)],
     rules: [{ kind: 'strong', every: 4, x: 2 }, { kind: 'finale', x: 5 }, { kind: 'spring', s: 70 }],

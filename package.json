@@ -6,7 +6,7 @@
   "description": "オルゴールの軸に歯車と鐘をつけ、重なる拍で和音を鳴らして点を伸ばす、運のない最適化パズル",
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
-    "bots": "node tools/bots.mjs",
+    "design": "node tools/design.mjs",
     "serve": "node tools/serve.mjs 5196"
   }
 }

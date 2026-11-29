@@ -13,7 +13,7 @@ export function chordMult(count) {
   if (count <= 0) return 0;
   return 2 ** (Math.min(count, 8) - 1);
 }
-export const CHORD_NAMES = ['', '単音', '二つの和音', '三つの和音', '四つの和音', '五つの和音', '六つの和音', '七つの和音', '八つの和音'];
+export const CHORD_NAMES = ['', '1つ', '二つの和音', '三つの和音', '四つの和音', '五つの和音', '六つの和音', '七つの和音', '八つの和音'];
 
 export const BELL_KINDS = {
   suzu: {
@@ -50,7 +50,7 @@ export const BELL_KINDS = {
   },
   kagami: {
     name: 'かがみがね', chapter: 4,
-    text: () => 'いっしょに鳴った鐘で一番大きい音と同じ音',
+    text: () => 'いっしょに鳴った鐘で一番大きい音と同じ音（かなづちの + は足す）',
   },
   shizuku: {
     name: 'しずくがね', chapter: 5,
