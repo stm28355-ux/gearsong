@@ -110,16 +110,16 @@ export const COMMISSIONS = [
   },
   {
     id: '3-5', chapter: 3, title: '終わりの一打', from: '楽団の団長',
-    text: '最後の拍は ×5、強拍は ×2。曲の終わりに、一番大きな和音を。',
+    text: '最後の拍は ×3、強拍は ×2。曲の終わりに、一番大きな和音を。',
     L: 40, K: 4, gears: [g(2), g(3), g(4), g(5), g(8), g(10)], bells: [suzu(0, 2), suzu(4, 2), bell('ookane', 7), bell('kanazuchi', 1)],
-    rules: [{ kind: 'strong', every: 4, x: 2 }, { kind: 'finale', x: 5 }],
+    rules: [{ kind: 'strong', every: 4, x: 2 }, { kind: 'finale', x: 3 }],
   },
   {
     id: '3-6', chapter: 3, title: '港の祭り', from: '港の漁師たち',
     text: '強拍・手拍子・終わりの一打。全部の決まりがある祭りの曲。3章のまとめ。',
     L: 48, K: 5, gears: [g(2), g(3), g(4), g(5), g(6), g(8), g(12)],
-    bells: [bell('sodachi', 2), bell('hibiki', 5), bell('hitori', 4), bell('kanazuchi', 1), bell('shime', 7), suzu(0, 2)],
-    rules: [{ kind: 'strong', every: 4, x: 2 }, { kind: 'claps', beats: [18, 30, 42], x: 3 }, { kind: 'finale', x: 5 }],
+    bells: [bell('sodachi', 2), bell('hibiki', 5), bell('hitori', 4), bell('kanazuchi', 1), bell('ookane', 7), suzu(0, 2)],
+    rules: [{ kind: 'strong', every: 4, x: 2 }, { kind: 'claps', beats: [18, 30, 42], x: 4 }, { kind: 'finale', x: 3 }],
   },
 
   // ── 4章 かわる歯車 ──
@@ -158,7 +158,7 @@ export const COMMISSIONS = [
     text: 'かわる歯車を全部使う、時計塔の曲。4章のまとめ。',
     L: 48, K: 5, gears: [fast(8), slow(2), alt(2, 3), g(3), g(4), g(5), g(6)],
     bells: [bell('sodachi', 2), bell('futago', 4), bell('kagami', 5), bell('ookane', 7), bell('kanazuchi', 1), suzu(0, 2)],
-    rules: [{ kind: 'strong', every: 4, x: 2 }, { kind: 'finale', x: 5 }],
+    rules: [{ kind: 'strong', every: 4, x: 2 }, { kind: 'finale', x: 3 }],
   },
 
   // ── 5章 ぜんまい ──
