@@ -1,6 +1,6 @@
 {
   "name": "gearsong",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "オルゴールの軸に歯車と鐘をつけ、重なる拍で和音を鳴らして点を伸ばす、運のない最適化パズル",
