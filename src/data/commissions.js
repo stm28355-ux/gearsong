@@ -1,6 +1,8 @@
 // 依頼（お題）。★ と opt（AI が見つけた一番）は tools/design.mjs で測って書き込む。
 // 札の書き方：歯車 g(p) / 鐘 suzu(高さ, 音) など。高さは 0=ド 1=レ 2=ミ 3=ファ 4=ソ 5=ラ 6=シ 7=高ド
 
+import { NOTES } from './notes.js';
+
 const g = (p) => ({ kind: 'fixed', p });
 const fast = (p) => ({ kind: 'speedup', p });
 const slow = (p) => ({ kind: 'slowdown', p });
@@ -22,13 +24,11 @@ export const COMMISSIONS = [
     id: '1-1', chapter: 1, title: 'はじめの音', from: 'パン屋のおかみさん',
     text: '朝の開店に鳴らす、短い曲をお願い。2つの軸に、歯車と鐘をつけてみて。',
     L: 12, K: 2, gears: [g(2), g(3)], bells: [suzu(0), suzu(4)], rules: [],
-    teach: '手元の札を押してから軸を押すとつく。2と3の歯車は6拍ごとに重なって和音になる。',
   },
   {
     id: '1-2', chapter: 1, title: '重なる拍', from: '時計屋の見習い',
     text: '3つの鐘が全部そろう拍を作りたい。どの歯車を選ぶ？',
     L: 24, K: 3, gears: [g(2), g(3), g(4), g(5), g(6)], bells: [suzu(0), suzu(2), suzu(4)], rules: [],
-    teach: '3つ重なると ×4。2・3・6 なら6拍ごとに3つそろう。5 はほかと重なりにくい。',
   },
   {
     id: '1-3', chapter: 1, title: '大きな音は速い歯車に', from: '学校の先生',
@@ -164,9 +164,9 @@ export const COMMISSIONS = [
   // ── 5章 ぜんまい ──
   {
     id: '5-1', chapter: 5, title: 'ぜんまい', from: '旅の人形師',
-    text: '鐘を打てるのは全部で20回。速い歯車ばかりだと、曲の途中で止まる。',
-    L: 36, K: 3, gears: [g(1), g(2), g(3), g(4), g(6), g(9)], bells: [suzu(0, 2), suzu(2, 2), suzu(4, 2)],
-    rules: [{ kind: 'spring', s: 20 }],
+    text: '鐘を打てるのは全部で18回。速い歯車ばかりだと、曲の途中で止まる。',
+    L: 36, K: 3, gears: [g(1), g(2), g(3), g(4), g(6), g(9)], bells: [suzu(0, 3), suzu(2, 2), suzu(4, 1)],
+    rules: [{ kind: 'spring', s: 18 }],
   },
   {
     id: '5-2', chapter: 5, title: 'しずくがね', from: '雨の日の画家',
@@ -200,6 +200,9 @@ export const COMMISSIONS = [
     rules: [{ kind: 'strong', every: 4, x: 2 }, { kind: 'finale', x: 5 }, { kind: 'spring', s: 70 }],
   },
 ];
+
+// 教え（teach）とヒント（hint）は notes.js から
+for (const c of COMMISSIONS) Object.assign(c, NOTES[c.id] || {});
 
 export function commissionById(id) {
   return COMMISSIONS.find((c) => c.id === id) || null;

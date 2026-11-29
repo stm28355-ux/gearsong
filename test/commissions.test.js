@@ -50,3 +50,33 @@ test('進み具合：★1 で次が開く', () => {
   assert.equal(r2.better, false);
   assert.equal(r2.progress[a.id].best, STARS[a.id].stars[0]);
 });
+
+test('★の一番の組み方（ヒントで見せる）を鳴らすと opt になる', () => {
+  for (const c of COMMISSIONS) {
+    const b = STARS[c.id].build;
+    assert.ok(Array.isArray(b) && b.length <= c.K, `${c.id}：一番の組み方がない`);
+    const build = b.map(([gear, bell]) => ({ gear, bell }));
+    assert.equal(play(c, build).total, STARS[c.id].opt, c.id);
+  }
+});
+
+test('どの依頼にもヒント、新しい物が初めて出る依頼には教えがある', () => {
+  const seen = new Set();
+  for (const c of COMMISSIONS) {
+    assert.ok(c.hint && c.hint.length > 8, `${c.id}：ヒントがない`);
+    const kinds = [...c.bells.map((b) => b.kind), ...c.gears.map((g) => g.kind), ...c.rules.map((r) => r.kind)];
+    const fresh = kinds.filter((k) => !seen.has(k) && k !== 'suzu' && k !== 'fixed');
+    if (fresh.length) assert.ok(c.teach, `${c.id}：新しい物 ${fresh.join('・')} の教えがない`);
+    kinds.forEach((k) => seen.add(k));
+  }
+});
+
+test('教えに書いた特別な歯車の拍は、決まりと同じ', () => {
+  const ringAt = (gear, L) => {
+    const c = { id: 't', L, K: 1, gears: [gear], bells: [{ kind: 'suzu', pitch: 0, v: 1 }], rules: [] };
+    return play(c, [{ gear: 0, bell: 0 }]).beats.map((b, i) => (b && b.count ? i + 1 : 0)).filter(Boolean);
+  };
+  assert.deepEqual(ringAt({ kind: 'speedup', p: 6 }, 22), [6, 11, 15, 18, 20, 21, 22]);
+  assert.deepEqual(ringAt({ kind: 'slowdown', p: 1 }, 36), [1, 3, 6, 10, 15, 21, 28, 36]);
+  assert.deepEqual(ringAt({ kind: 'alt', p: 2, q: 3 }, 15), [2, 5, 7, 10, 12, 15]);
+});

@@ -67,7 +67,7 @@ for (const c of list) {
     fixedBest, needsGear: fixedBest == null ? '' : ` 特別な歯車を除く=${fixedBest}(${fixedBest < s2 ? 'OK' : 'いらない?'})`,
     best: desc(c, s.build), ms: Date.now() - t0,
   });
-  out[c.id] = { stars: [s1, s2, s3], opt };
+  out[c.id] = { stars: [s1, s2, s3], opt, build: s.build.map((a) => [a.gear, a.bell]) };
 }
 
 for (const r of rows) {
