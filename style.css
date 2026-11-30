@@ -332,8 +332,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   .gear-piece { width: 76px; }
   .bell-piece { width: calc((100% - 16px) / 3); }
   .controls { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: rgba(42, 28, 20, .96); padding: 8px; gap: 6px; justify-content: center; flex-wrap: nowrap; }
-  .controls .btn { padding: 6px 4px; min-height: 46px; font-size: 14px; flex: 1 1 0; min-width: 0; }
-  #btn-play { flex: 1.6 1 0; min-width: 0; }
+  .controls .btn { padding: 6px 2px; min-height: 46px; font-size: 13px; flex: 1 1 0; min-width: 0; white-space: nowrap; }
+  #btn-play { flex: 1.3 1 0; min-width: 0; }
   .controls [data-act=skip] { min-width: 0; }
   .controls .btn.big { font-size: 16px; padding: 6px 12px; }
   .selbar { font-size: 13px; }
