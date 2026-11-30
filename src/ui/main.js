@@ -229,7 +229,14 @@ function maxChord(c) {
 function miniCondHTML(c) {
   const chips = [`${c.L}拍`, `軸${c.K}つ`, ...(c.rules || []).map((r) => { const l = ruleLabel(r); return `${l.name}：${l.text}`; })];
   const chord = [1, 2, 3, 4, 5, 6, 7, 8].filter((n) => n <= maxChord(c)).map((n) => `${n}つ×${chordMult(n)}`).join(' ');
-  return (c.teach ? `<p class="mini-teach">${esc(c.teach)}</p>` : '') + chips.map((x) => `<span class="chip">${esc(x)}</span>`).join('') + `<span class="chip chord">和音 ${chord}</span>`;
+  // 自由演奏：スマホでも長さと軸を箱の上で選べる
+  const free = c.free ? `<div class="free-mini">${freePickHTML(c)}</div>` : '';
+  return (c.teach ? `<p class="mini-teach">${esc(c.teach)}</p>` : '') + free + chips.map((x) => `<span class="chip">${esc(x)}</span>`).join('') + `<span class="chip chord">和音 ${chord}</span>`;
+}
+function freePickHTML(c) {
+  const p = !!app.work?.playing;
+  const row = (lbl, act, vals, cur, unit) => `<span class="free-pick"><b>${lbl}</b>${vals.map((v) => `<button class="btn small${v === cur ? ' on' : ''}" data-act="${act}" data-v="${v}" ${p ? 'disabled' : ''}>${v}${unit}</button>`).join('')}</span>`;
+  return row('長さ', 'free-L', FREE_L, c.L, '') + row('軸', 'free-K', FREE_K, c.K, '');
 }
 
 function axleHTML(i) {
