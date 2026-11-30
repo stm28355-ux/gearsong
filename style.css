@@ -168,7 +168,10 @@ b.zero, .zero { color: var(--warn); }
 .readout .lbl { font-size: 12px; opacity: .8; margin-right: 6px; }
 .ro-beat { font-variant-numeric: tabular-nums; font-size: 18px; min-width: 96px; }
 .ro-beat .of { opacity: .7; font-size: 14px; margin-left: 4px; }
-.ro-score { font-variant-numeric: tabular-nums; font-size: 30px; font-weight: 800; color: var(--brass-l); min-width: 150px; display: inline-block; transform-origin: 30% 60%; }
+.ro-score { font-variant-numeric: tabular-nums; font-size: 30px; font-weight: 800; color: var(--brass-l); min-width: 150px; display: inline-block; transform-origin: 30% 60%; position: relative; }
+.ro-gain { position: absolute; left: 100%; top: 0; margin-left: 6px; pointer-events: none; user-select: none; white-space: nowrap; font-weight: 800; color: #ffe39a; text-shadow: 0 2px 0 #0008; }
+.ro-gain.zero { color: #b9c3d6; }
+.ro-gain.big { color: #fff1b8; text-shadow: 0 0 10px rgba(255,214,120,.9), 0 2px 0 #0008; }
 .ro-calc { font-size: 18px; min-height: 54px; line-height: 1.5; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; transition: opacity .2s; }
 .ro-calc.rest { opacity: .55; }
 .ro-calc small { font-size: 11px; opacity: .8; margin-left: 2px; }

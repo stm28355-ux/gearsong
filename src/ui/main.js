@@ -504,7 +504,8 @@ function startPlay() {
       score += b.score;
       if (!quiet) {
         if (b.count) {
-          ringChord(b.ring.map((i) => w.c.bells[w.build[i].bell]), { loud: 1 });
+          ringChord(b.ring.map((i) => w.c.bells[w.build[i].bell]), { loud: b.count >= 4 ? 1.35 : 1 });
+          if (b.count >= 4) flashBig(b.count);
           for (const i of b.ring) swing(i, b.count);
           popScore(b);
         }
@@ -568,8 +569,31 @@ function swing(i, count) {
 function popScore(b) {
   const el = $('#ro-score');
   if (!el || !el.animate) return;
+  floatGain(b);
   const big = b.count >= 3 ? 1.35 : b.count === 2 ? 1.18 : 1.06;
   el.animate([{ transform: 'scale(1)' }, { transform: `scale(${big})` }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
+}
+
+// 点の数字の跳ね：その拍の点が点の横から浮かんで消える（大きい拍ほど大きく、0.9秒）
+function floatGain(b) {
+  const box = document.querySelector('.readout .ro-score');
+  if (!box || !box.animate) return;
+  const f = document.createElement('span');
+  f.className = 'ro-gain' + (b.zero ? ' zero' : '') + (b.count >= 4 ? ' big' : '');
+  f.textContent = b.zero ? '0' : '+' + fmt(b.score);
+  f.style.fontSize = Math.min(18 + b.count * 4, 38) + 'px';
+  f.setAttribute('aria-hidden', 'true');
+  box.appendChild(f);
+  const a = f.animate([{ transform: 'translateY(0) scale(.7)', opacity: 0 }, { transform: 'translateY(-14px) scale(1.1)', opacity: 1, offset: 0.25 }, { transform: 'translateY(-34px) scale(1)', opacity: 0 }], { duration: 900, easing: 'ease-out' });
+  a.onfinish = () => f.remove();
+}
+
+// 大きな和音（4つ以上）：軸の箱がぱっと光る
+function flashBig(count) {
+  const box = document.querySelector('.axles');
+  if (!box || !box.animate) return;
+  const k = Math.min(count, 7);
+  box.animate([{ boxShadow: '0 0 0 0 rgba(255,220,130,0)', filter: 'brightness(1)' }, { boxShadow: `0 0 ${20 + k * 8}px ${6 + k * 3}px rgba(255,220,130,.6)`, filter: 'brightness(1.25)' }, { boxShadow: '0 0 0 0 rgba(255,220,130,0)', filter: 'brightness(1)' }], { duration: 700, easing: 'ease-out' });
 }
 
 function moveCursor(t) {
