@@ -66,10 +66,20 @@ b.zero, .zero { color: var(--warn); }
 .title-btns { display: flex; flex-direction: column; gap: 12px; align-items: center; margin: 26px 0; }
 .title-btns .btn { min-width: 220px; }
 .title .ver { opacity: .7; font-size: 13px; }
-.title-gears { width: 260px; height: 166px; }
 .title-gears .spin { transform-box: fill-box; transform-origin: center; }
 .title-gears .s1 { animation: spin 9.6s linear infinite; }
 .title-gears .s2 { animation: spin 7.2s linear infinite reverse; }
+.title-gears { width: 300px; height: 230px; }
+.tb-lid { fill: var(--wood-l); stroke: #1c120c; stroke-width: 2; }
+.tb-lid-in { fill: #7a2f2f; opacity: .85; }
+.tb-box { fill: var(--wood-l); stroke: #1c120c; stroke-width: 2; }
+.tb-in { fill: #3a2616; }
+.tb-comb { fill: var(--brass-l); stroke: var(--brass-d); stroke-width: 1; }
+.tb-line { stroke: var(--brass); stroke-width: 3; }
+.tb-key { fill: var(--brass); stroke: var(--brass-d); stroke-width: 2; }
+.tb-note { fill: var(--brass-l); font-size: 22px; opacity: 0; animation: note 4.8s ease-in-out infinite; }
+.tb-note.n2 { animation-delay: 1.6s; } .tb-note.n3 { animation-delay: 3.2s; }
+@keyframes note { 0% { opacity: 0; transform: translateY(14px); } 20% { opacity: .9; } 70% { opacity: .6; } 100% { opacity: 0; transform: translateY(-22px); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* 上の帯 */
@@ -237,7 +247,11 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .result .r-score .lbl { font-size: 16px; color: var(--muted); }
 .result .r-stars { text-align: center; font-size: 40px; letter-spacing: 8px; color: #d8c9a8; }
 .result .rs.got { color: #e0a614; }
-.result .rs.new { display: inline-block; animation: pop .6s ease-out; }
+.result .rs.new { display: inline-block; animation: pop .6s ease-out both; animation-delay: var(--d, 0s); }
+.result.is-perfect { box-shadow: 0 0 0 3px var(--brass-l), 0 0 34px 6px rgba(236, 213, 146, .55), 0 10px 30px #0008; }
+.result.is-perfect .crown { display: inline-block; animation: crown 1.6s ease-in-out infinite; }
+@keyframes crown { 0%, 100% { text-shadow: 0 0 0 transparent; transform: scale(1); } 50% { text-shadow: 0 0 12px #f5c542; transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .result .rs.new, .result.is-perfect .crown, .title-gears .spin, .tb-note { animation: none !important; } }
 @keyframes pop { 0% { transform: scale(.4); } 60% { transform: scale(1.35); } 100% { transform: scale(1); } }
 .result .r-line { text-align: center; margin: 4px 0; min-height: 24px; }
 .result .r-facts { margin: 10px 0 0; padding-left: 20px; line-height: 1.7; font-size: 14px; }

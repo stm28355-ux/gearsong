@@ -7,7 +7,7 @@ import { starsOf, isPerfect, isOpen, nextCommission, totalStars, recordScore } f
 import { gearSVG, gearPath, bellSVG, titleGears } from './art.js';
 import { staffSVG, beatXY, STAFF } from './staff.js';
 import { createPlayer, axleAngle, BEAT_MS } from './player.js';
-import { ringChord, blip, setVolume } from './sound.js';
+import { ringChord, blip, setVolume, fanfare } from './sound.js';
 import { load, store, wipe, defaultSave } from './save.js';
 import { VERSION } from '../version.js';
 import { helpHTML } from './help.js';
@@ -617,7 +617,8 @@ function finishSong(total) {
   persist();
   const n = starsOf(c.id, Math.max(before, total));
   const nowStars = starsOf(c.id, total);
-  if (nowStars > prevStars) blip('star');
+  const perfectNow = isPerfect(c.id, total) && !isPerfect(c.id, before);
+  if (nowStars > prevStars || perfectNow) fanfare(Math.max(0, nowStars - prevStars), perfectNow);
   showResult({ total, before, better: r.better, prevStars, nowStars, bestStars: n });
 }
 
@@ -636,8 +637,8 @@ function showResult(info) {
   const tb = topBell >= 0 && w.build[topBell].bell != null ? bellLabel(c.bells[w.build[topBell].bell]) : null;
   const perfect = isPerfect(c.id, info.total);
   const toNext = st.stars.find((x) => x > info.total);
-  const starsRow = [0, 1, 2].map((i) => `<span class="rs${info.nowStars > i ? ' got' : ''}${info.nowStars > i && info.prevStars <= i ? ' new' : ''}">★</span>`).join('');
-  const html = `<div class="dlg-box result">
+  const starsRow = [0, 1, 2].map((i) => `<span class="rs${info.nowStars > i ? ' got' : ''}${info.nowStars > i && info.prevStars <= i ? ' new' : ''}" style="--d:${Math.max(0, i - info.prevStars) * 0.17 + 0.18}s">★</span>`).join('');
+  const html = `<div class="dlg-box result${perfect ? ' is-perfect' : ''}">
     <h3><span class="cid">${c.id}</span> ${esc(c.title)}</h3>
     <div class="r-score"><span class="lbl">点</span> ${fmt(info.total)}</div>
     <div class="r-stars">${starsRow}</div>

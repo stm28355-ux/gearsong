@@ -72,8 +72,14 @@ export function bellSVG(kind, pitch, { size = 44, cls = '' } = {}) {
 
 // タイトルの飾り：重なった2つの歯車
 export function titleGears() {
-  return `<svg class="title-gears" viewBox="-110 -70 220 140" aria-hidden="true">
-    <g transform="translate(-34 4)"><g class="spin s1"><path d="${gearPath(8, 54)}" class="gear-body"/><circle r="32" class="gear-face"/><circle cy="-50" r="6" class="gear-pin"/></g></g>
-    <g transform="translate(52 -14)"><g class="spin s2"><path d="${gearPath(6, 38)}" class="gear-body"/><circle r="22" class="gear-face"/><circle cy="-35" r="5" class="gear-pin" style="fill:#4a73d6"/></g></g>
+  const teeth = Array.from({ length: 9 }, (_, i) => `<rect x="${-46 + i * 10}" y="64" width="6" height="${16 - i}" rx="1.5" class="tb-comb"/>`).join('');
+  return `<svg class="title-gears" viewBox="-130 -78 260 200" aria-hidden="true">
+    <path d="M-118 46 L-96 -6 H96 L118 46 Z" class="tb-lid"/><path d="M-104 40 L-88 4 H88 L104 40 Z" class="tb-lid-in"/>
+    <rect x="-120" y="52" width="240" height="64" rx="8" class="tb-box"/><rect x="-108" y="58" width="216" height="30" rx="4" class="tb-in"/>
+    <rect x="-56" y="60" width="112" height="6" rx="2" class="tb-comb"/>${teeth}
+    <path d="M-120 96 H120" class="tb-line"/><circle cx="0" cy="104" r="5" class="tb-key"/>
+    <g class="tb-notes"><text x="-92" y="-40" class="tb-note n1">♪</text><text x="92" y="-50" class="tb-note n2">♫</text><text x="-116" y="-14" class="tb-note n3">♩</text></g>
+    <g transform="translate(-34 -10)"><g class="spin s1"><path d="${gearPath(8, 54)}" class="gear-body"/><circle r="32" class="gear-face"/><circle cy="-50" r="6" class="gear-pin"/></g></g>
+    <g transform="translate(52 -28)"><g class="spin s2"><path d="${gearPath(6, 38)}" class="gear-body"/><circle r="22" class="gear-face"/><circle cy="-35" r="5" class="gear-pin" style="fill:#4a73d6"/></g></g>
   </svg>`;
 }

@@ -66,6 +66,17 @@ export function ringChord(bells, { loud = 1 } = {}) {
   }
 }
 
+// ★が増えたときの音（増えた★の数だけ上がる）。完ぺきは最後に和音
+export function fanfare(n, perfect = false) {
+  const ac = ensure();
+  if (!ac) return;
+  const notes = [0, 2, 4, 7]; // ド・ミ・ソ・高いド
+  const seq = [];
+  for (let i = 0; i < Math.max(1, n); i++) seq.push([{ kind: 'suzu', pitch: notes[Math.min(i, 3)] }]);
+  if (perfect) seq.push([{ kind: 'kagami', pitch: 0 }, { kind: 'suzu', pitch: 2 }, { kind: 'hibiki', pitch: 4 }, { kind: 'ookane', pitch: 0 }]);
+  seq.forEach((bells, i) => setTimeout(() => ringChord(bells, { loud: i === seq.length - 1 ? 1.3 : 1 }), 180 + i * 170));
+}
+
 // 小さな効果音（札をつける・外す・★）
 export function blip(kind = 'put') {
   const ac = ensure();
