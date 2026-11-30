@@ -8,6 +8,7 @@ import { gearSVG, gearPath, bellSVG, titleGears } from './art.js';
 import { staffSVG, beatXY, STAFF } from './staff.js';
 import { createPlayer, axleAngle, BEAT_MS } from './player.js';
 import { ringChord, blip, setVolume, fanfare } from './sound.js';
+import { encodeBuild, importBuild } from '../core/code.js';
 import { load, store, wipe, defaultSave } from './save.js';
 import { VERSION } from '../version.js';
 import { helpHTML } from './help.js';
@@ -132,6 +133,7 @@ function workHTML() {
       <button class="btn" data-act="list">← 一覧</button>
       <h2><span class="cid">${c.id}</span> ${esc(c.title)}</h2>
       <div class="goal">${goal}<span class="goal-best">一番 ${best ? fmt(best) : '—'}${isPerfect(c.id, best) ? ' <i class="crown">♛</i>' : ''}</span></div>
+      <button class="btn small" data-act="code" aria-label="設計図"><span class="lg">設計図</span><span class="sm">設</span></button>
       <button class="btn small" data-act="book" aria-label="図鑑"><span class="lg">図鑑</span><span class="sm">図</span></button>
       <button class="btn small" data-act="help" aria-label="遊び方"><span class="lg">遊び方</span><span class="sm">？</span></button>
     </header>
@@ -755,6 +757,9 @@ function doAct(act) {
     case 'list': closeDialogQuiet(); go('list'); break;
     case 'help': showHelp(); break;
     case 'book': showBook(); break;
+    case 'code': if (w) showCode(); break;
+    case 'code-load': loadCode(); break;
+    case 'code-copy': copyCode(); break;
     case 'hint': if (w) { w.hint = Math.min(2, (w.hint || 0) + 1); const el = $('.hint'); if (el) el.outerHTML = hintHTML(); } break;
     case 'settings': showSettings(); break;
     case 'close-dlg': closeDialog(); break;
@@ -792,9 +797,44 @@ function doAct(act) {
     default: break;
   }
 }
+// 設計図：今の組み方を文字列で写す・貼った文字列を読み込む
+function showCode(msg = '') {
+  const w = app.work;
+  const s = encodeBuild(w.c.id, w.build);
+  openDialog(`<div class="dlg-box code-dlg">
+    <h3>設計図（${w.c.id}）</h3>
+    <p class="small">今の組み方を短い文字列にした物。写して残したり、人に渡したりできる。</p>
+    <div class="code-row"><input class="code-text" id="code-out" readonly value="${esc(s)}" aria-label="今の組み方の文字列"><button class="btn" data-act="code-copy">写す</button></div>
+    <p class="small" id="code-copied" aria-live="polite"></p>
+    <h4>読み込む</h4>
+    <div class="code-row"><input class="code-text" id="code-in" placeholder="GS1:${w.c.id}|… を貼る" aria-label="読み込む文字列" ${w.playing ? 'disabled' : ''}><button class="btn primary" data-act="code-load" ${w.playing ? 'disabled' : ''}>読み込む</button></div>
+    <p class="small warn" id="code-msg" aria-live="polite">${esc(msg)}</p>
+    <div class="dlg-btns"><button class="btn" data-act="close-dlg">閉じる</button></div>
+  </div>`, 'code');
+}
+
+function loadCode() {
+  const w = app.work;
+  if (!w || w.playing) return;
+  const r = importBuild(w.c, $('#code-in')?.value);
+  if (r.error) { $('#code-msg').textContent = '読めなかった：' + r.error; blip('error'); return; }
+  closeDialogQuiet();
+  changeBuild((b) => r.build.forEach((a, i) => { b[i].gear = a.gear; b[i].bell = a.bell; }));
+  blip('put');
+}
+
+async function copyCode() {
+  const el = $('#code-out');
+  if (!el) return;
+  let ok = false;
+  try { await navigator.clipboard.writeText(el.value); ok = true; } catch { el.select(); try { ok = document.execCommand('copy'); } catch { ok = false; } }
+  $('#code-copied').textContent = ok ? '写した（貼り付けられる）' : '写せなかった。文字列を長押しか選んで写す';
+}
+
 function closeDialogQuiet() { $('#dialog-root').innerHTML = ''; app.dialog = null; }
 
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.id === 'code-in') { e.preventDefault(); loadCode(); return; }
   if (e.key === 'Escape') {
     if (app.dialog && app.dialog !== 'result') closeDialog();
     else if (app.work?.sel) { app.work.sel = null; render(); }

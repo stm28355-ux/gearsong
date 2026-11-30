@@ -242,6 +242,9 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .dlg-scroll { overflow-y: auto; min-height: 0; }
 .dlg-box.help { width: min(760px, 100%); height: min(80vh, 720px); }
 .dlg-box.settings { height: auto; }
+.code-row { display: flex; gap: 8px; align-items: center; }
+.code-text { flex: 1; min-width: 0; font: 16px/1.4 ui-monospace, Consolas, monospace; padding: 8px 10px; border: 2px solid var(--paper3); border-radius: 8px; background: #fff; color: var(--ink); -webkit-user-select: text; user-select: text; }
+.code-dlg h4 { margin: 12px 0 6px; }
 .dlg-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
 .result .r-score { font-size: 40px; font-weight: 800; text-align: center; color: var(--brass-d); font-variant-numeric: tabular-nums; }
 .result .r-score .lbl { font-size: 16px; color: var(--muted); }
