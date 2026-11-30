@@ -702,9 +702,10 @@ function showResult(info) {
     <div class="r-score"><span class="lbl">点</span> ${fmt(info.total)}</div>
     ${info.free ? '<p class="r-line">自由演奏（記録はしない）</p>' : `<div class="r-stars">${starsRow}</div>
     <p class="r-line">${perfect ? '<b class="crown">♛ 完ぺき！</b> AI が見つけた一番と同じ点' : toNext ? `次の★まで あと ${fmt(toNext - info.total)}` : `★3！ 完ぺき（${fmt(st.opt)}）まで あと ${fmt(st.opt - info.total)}`}</p>`}
-    ${res.stoppedAt != null ? `<p class="r-line">ぜんまいを使い切った（${res.stoppedAt - 1}拍目まで鳴った）</p>` : ''}
+    ${res.stoppedAt != null ? `<p class="r-line">ぜんまいが足りなくなった（${res.stoppedAt - 1}拍目まで鳴った）</p>` : ''}
+    ${!info.free && !next && starsOf(c.id, Math.max(info.total, info.before || 0)) > 0 ? `<p class="r-line r-end">全部の依頼を終えた！ ★ ${totalStars(app.save.progress)} / ${COMMISSIONS.length * 3}・♛ ${COMMISSIONS.filter((x) => isPerfect(x.id, app.save.progress[x.id]?.best ?? 0)).length} / ${COMMISSIONS.length}。自由演奏でも遊べる</p>` : ''}
     <ul class="r-facts">
-      ${topBeat && topBeat.score ? `<li>一番大きい拍：${topBeat.t}拍目（${CHORD_NAMES[topBeat.count] || topBeat.count + 'つの和音'}）${fmt(topBeat.score)}点</li>` : ''}
+      ${topBeat && topBeat.score ? `<li>一番大きい拍：${topBeat.t}拍目（${topBeat.count === 1 ? '鐘1つ' : CHORD_NAMES[topBeat.count] || topBeat.count + 'つの和音'}）${fmt(topBeat.score)}点</li>` : ''}
       ${tb ? `<li>一番働いた鐘：${esc(tb.pitch)}の${esc(tb.name)}（${fmt(res.bellScore[topBell])}点）</li>` : ''}
       ${info.free ? '' : `<li>${info.better ? (info.before ? `新しい一番！（前は ${fmt(info.before)}）` : 'はじめての記録') : `一番は ${fmt(info.before)}`}</li>`}
     </ul>

@@ -12,6 +12,13 @@
   <main id="app"><p class="loading">読みこみ中…</p></main>
   <div id="dialog-root"></div>
   <noscript>このゲームは JavaScript で動きます。</noscript>
+  <script>
+    // 読み込めなかったとき（古い写しと新しい物が混ざったときなど）に知らせる
+    window.addEventListener('error', function () {
+      var l = document.querySelector('#app .loading');
+      if (l) l.textContent = '読み込めなかった。少し待ってから、ページを読み込み直してほしい。';
+    }, true);
+  </script>
   <script type="module" src="src/ui/main.js"></script>
 </body>
 </html>

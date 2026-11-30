@@ -87,7 +87,7 @@ export const COMMISSIONS = [
   {
     id: '3-1', chapter: 3, title: '強拍', from: '行進曲の太鼓たたき',
     text: '4の倍数の拍は強拍で ×2。そこに和音を合わせたい。',
-    L: 32, K: 3, gears: [g(2), g(3), g(4), g(5), g(8)], bells: [suzu(0, 2), suzu(2, 1), suzu(4, 1)],
+    L: 32, K: 3, gears: [g(2), g(3), g(4), g(6), g(8)], bells: [suzu(0, 2), suzu(2, 1), suzu(4, 1)],
     rules: [{ kind: 'strong', every: 4, x: 2 }],
   },
   {
@@ -182,7 +182,7 @@ export const COMMISSIONS = [
   },
   {
     id: '5-4', chapter: 5, title: '少ない打ち方', from: '山の上の修道院',
-    text: 'ぜんまいは18回。少ない打ち方で、大きな和音だけを鳴らしたい。',
+    text: 'ぜんまいは18回。少ない打ち方で、大きな和音だけを鳴らしたい。軸は全部使わなくてもよい。',
     L: 48, K: 4, gears: [g(2), g(3), g(4), g(6), g(8), g(12), g(16)], bells: [bell('kanazuchi', 1), bell('ookane', 7), suzu(0, 3), bell('shizuku', 4), bell('hibiki', 2)],
     rules: [{ kind: 'spring', s: 18 }, { kind: 'finale', x: 5 }],
   },

@@ -165,6 +165,8 @@ b.zero, .zero { color: var(--warn); }
 .axle-label { width: 100%; min-height: 64px; color: var(--paper); font-size: 12px; line-height: 1.4; text-align: center; margin-top: 4px; }
 .axle-label .al-gear { font-weight: 700; color: var(--brass-l); }
 .axle-label .eff { opacity: .9; }
+@media (min-width: 761px) { .axles.k6 .axle-label .eff { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } }
+.r-end { font-weight: 800; color: var(--brass-d); }
 .axle-label .muted { color: #c9b393; }
 
 /* 鐘の絵 */
@@ -305,7 +307,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   .sm { display: inline; }
   .bar { padding: 8px 10px; gap: 8px; flex-wrap: nowrap; }
   .work-bar { flex-wrap: wrap; }
-  .bar h2 { font-size: 16px; flex: 1 1 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar h2 { font-size: 14px; flex: 1 1 0; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .work-bar .goal { order: 5; width: 100%; font-size: 13px; gap: 8px; }
   .work-bar .btn { min-height: 44px; min-width: 44px; padding: 4px 10px; }
   .btn.small, .title-btns .btn, .bar .btn { min-height: 44px; }

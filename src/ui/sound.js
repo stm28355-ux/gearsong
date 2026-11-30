@@ -18,7 +18,11 @@ function ensure() {
     ctx = new AC();
     master = ctx.createGain();
     master.gain.value = volume * 0.5;
-    master.connect(ctx.destination);
+    // 大きな和音で音が割れないように、まとめて抑える
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -12;
+    comp.ratio.value = 6;
+    master.connect(comp).connect(ctx.destination);
   }
   if (ctx.state === 'suspended') ctx.resume();
   return ctx;
