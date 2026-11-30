@@ -200,7 +200,7 @@ b.zero, .zero { color: var(--warn); }
 .st-mark.claps { fill: #f7c3cd; }
 .st-mark.finale { fill: #d7c6f3; }
 .st-mark.strong.claps { fill: #f5cfa0; }
-.st-num { font-size: 10px; text-anchor: middle; fill: var(--muted); }
+.st-num { font-size: 11px; text-anchor: middle; fill: var(--muted); }
 .st-num.marked { font-weight: 700; fill: var(--ink); }
 .st-note { stroke: #3a2516; stroke-width: .8; }
 .st-chord { font-size: 10.5px; text-anchor: middle; fill: var(--muted); font-weight: 700; }
@@ -211,7 +211,7 @@ b.zero, .zero { color: var(--warn); }
 .st-cursor { fill: rgba(201, 162, 79, .35); stroke: var(--brass-d); stroke-width: 1; }
 
 /* 選んでいる物の帯（高さを取っておく：ずれない） */
-.selbar { grid-area: sel; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255, 246, 214, .95); border-radius: 10px; padding: 6px 12px; font-size: 14px; }
+.selbar { grid-area: sel; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255, 246, 214, .95); border-radius: 10px; padding: 6px 12px; font-size: 14px; }
 
 /* 手元 */
 .tray { grid-area: tray; background: var(--paper); border-radius: var(--radius); padding: 10px 12px; box-shadow: 0 3px 0 #0004; }
@@ -231,6 +231,9 @@ b.zero, .zero { color: var(--warn); }
 .gear-ico.dim { opacity: .5; }
 
 .controls { grid-area: controls; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+/* 鳴らす⇔止める・飛ばして結果⇔結果へ で幅が変わらない（押す場所が動かない） */
+#btn-play { min-width: 8.6em; }
+.controls [data-act=skip] { min-width: 7.4em; }
 .is-playing .tray, .is-playing .axle .slot { cursor: default; }
 .is-playing .tray { opacity: .75; }
 
@@ -273,7 +276,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .help-fig { max-width: 100%; height: auto; background: #fffaf0; border-radius: 8px; }
 .fig-scroll { overflow-x: auto; max-width: 100%; }
 @media (max-width: 760px) { .fig-scroll .help-fig { max-width: none; } }
-.hf-num { font-size: 10px; text-anchor: middle; fill: var(--muted); }
+.hf-num { font-size: 11px; text-anchor: middle; fill: var(--muted); }
 .hf-lbl { font-size: 11px; fill: var(--ink); }
 .hf-hit { fill: #f7e39a; }
 .hf-x { font-size: 12px; font-weight: 700; text-anchor: middle; fill: #c2401f; }
@@ -304,7 +307,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   .work-bar { flex-wrap: wrap; }
   .bar h2 { font-size: 16px; flex: 1 1 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .work-bar .goal { order: 5; width: 100%; font-size: 13px; gap: 8px; }
-  .work-bar .btn { min-height: 36px; padding: 4px 10px; }
+  .work-bar .btn { min-height: 44px; min-width: 44px; padding: 4px 10px; }
+  .btn.small, .title-btns .btn, .bar .btn { min-height: 44px; }
   .work { grid-template-columns: minmax(0, 1fr); grid-template-areas: "box" "sel" "tray" "info"; padding: 8px 8px 76px; gap: 8px; }
   .mini-cond { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
   .chip { background: rgba(255, 246, 214, .92); border-radius: 6px; padding: 2px 7px; font-size: 12px; }
@@ -328,7 +332,9 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   .gear-piece { width: 76px; }
   .bell-piece { width: calc((100% - 16px) / 3); }
   .controls { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: rgba(42, 28, 20, .96); padding: 8px; gap: 6px; justify-content: center; flex-wrap: nowrap; }
-  .controls .btn { padding: 6px 9px; min-height: 46px; font-size: 14px; }
+  .controls .btn { padding: 6px 4px; min-height: 46px; font-size: 14px; flex: 1 1 0; min-width: 0; }
+  #btn-play { flex: 1.6 1 0; min-width: 0; }
+  .controls [data-act=skip] { min-width: 0; }
   .controls .btn.big { font-size: 16px; padding: 6px 12px; }
   .selbar { font-size: 13px; }
   .title h1 { font-size: 44px; }
