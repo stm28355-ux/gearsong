@@ -4,7 +4,7 @@ import { STARS } from '../data/stars.js';
 import { BELL_KINDS, GEAR_KINDS, RULE_KINDS, PITCHES, PITCH_COLORS, CHORD_NAMES, chordMult, bellLabel, gearLabel, ruleLabel, withDefaults } from '../data/pieces.js';
 import { play, validateBuild } from '../core/sim.js';
 import { starsOf, isPerfect, isOpen, nextCommission, totalStars, recordScore } from '../core/progress.js';
-import { gearSVG, gearPath, bellSVG, titleGears } from './art.js';
+import { gearSVG, gearPath, bellSVG, titleGears, GEAR_MARK } from './art.js';
 import { staffSVG, beatXY, STAFF } from './staff.js';
 import { createPlayer, axleAngle, BEAT_MS } from './player.js';
 import { ringChord, blip, setVolume, fanfare } from './sound.js';
@@ -34,6 +34,7 @@ const app = {
   screen: 'title',
   work: null,
   dialog: null,
+  trayTab: 'gear', // 自由演奏の手元のタブ（gear・bell）
 };
 setVolume(app.save.settings.volume);
 window.__gs = { app, play, COMMISSIONS, STARS, render: () => render() };
@@ -53,7 +54,16 @@ function render() {
   const root = $('#app');
   if (app.screen === 'title') root.innerHTML = titleHTML();
   else if (app.screen === 'list') root.innerHTML = listHTML();
-  else if (app.screen === 'work') { root.innerHTML = workHTML(); afterWorkRender(); }
+  else if (app.screen === 'work') {
+    const tr = $('.tray');
+    const trayTop = tr ? tr.scrollTop : 0;
+    const y = window.scrollY;
+    root.innerHTML = workHTML();
+    afterWorkRender();
+    const tr2 = $('.tray');
+    if (tr2 && trayTop) tr2.scrollTop = trayTop;
+    if (window.scrollY !== y) window.scrollTo(0, y);
+  }
   root.dataset.screen = app.screen;
 }
 
@@ -174,9 +184,10 @@ function workHTML() {
         <div class="staffwrap" id="staffwrap"></div>
       </section>
       <div class="selbar" id="selbar">${selbarHTML()}</div>
-      <section class="tray" data-tray="1">
-        <div class="tray-row"><h4>手元の歯車</h4><div class="pieces">${c.gears.map((g, i) => (g.locked ? '' : gearCardHTML(g, i))).join('')}</div></div>
-        <div class="tray-row"><h4>手元の鐘</h4><div class="pieces">${c.bells.map((b, i) => (b.locked ? '' : bellCardHTML(b, i))).join('')}</div></div>
+      <section class="tray${c.free ? ' tabbed' : ''}" data-tray="1">
+        ${c.free ? trayTabsHTML(c) : ''}
+        ${!c.free || app.trayTab !== 'bell' ? `<div class="tray-row">${c.free ? '' : '<h4>手元の歯車</h4>'}<div class="pieces">${c.gears.map((g, i) => (g.locked ? '' : gearCardHTML(g, i))).join('')}</div></div>` : ''}
+        ${!c.free || app.trayTab === 'bell' ? `<div class="tray-row">${c.free ? '' : '<h4>手元の鐘</h4>'}<div class="pieces">${c.bells.map((b, i) => (b.locked ? '' : bellCardHTML(b, i))).join('')}</div></div>` : ''}
       </section>
       <div class="controls">
         <button class="btn primary big" data-act="play" id="btn-play">${w.playing ? '■ 止める' : '▶ 鳴らす'}</button>
@@ -251,10 +262,10 @@ function axleHTML(i) {
   const target = w.sel ? ' target' : '';
   const r = 40;
   const gearInner = g
-    ? `<svg class="axle-gear" viewBox="-46 -46 92 92" aria-hidden="true">
-        <g class="rot" id="rot-${i}"><path d="${gearPath(g.p, r)}" class="gear-body" id="gp-${i}"/><circle r="${r * 0.6}" class="gear-face"/><circle cx="0" cy="${-r * 0.92}" r="5.5" class="gear-pin" style="fill:${b ? PITCH_COLORS[b.pitch] : '#8a7a66'}"/></g>
+    ? `<svg class="axle-gear gk-${g.kind || 'fixed'}" viewBox="-46 -46 92 92" aria-hidden="true">
+        <g class="rot" id="rot-${i}"><path d="${gearPath(g.p, r, g.kind)}" class="gear-body" id="gp-${i}"/><circle r="${r * 0.6}" class="gear-face"/><circle cx="0" cy="${-r * 0.92}" r="5.5" class="gear-pin" style="fill:${b ? PITCH_COLORS[b.pitch] : '#8a7a66'}"/></g>
         <text y="13" class="gear-num" id="gn-${i}">${g.p}</text>
-        ${g.kind !== 'fixed' ? `<text y="31" class="gear-mark">${g.kind === 'speedup' ? '−' : g.kind === 'slowdown' ? '＋' : '⇄'}</text>` : ''}
+        ${GEAR_MARK[g.kind] ? `<text y="34" class="gear-mark">${GEAR_MARK[g.kind]}</text>` : ''}
       </svg>`
     : `<div class="empty-slot">歯車</div>`;
   const bellInner = b ? `<div class="bell-hang" id="bh-${i}">${bellSVG(b.kind, b.pitch, { size: 52 })}</div>` : `<div class="empty-slot bell">鐘</div>`;
@@ -265,10 +276,18 @@ function axleHTML(i) {
     <div class="striker" aria-hidden="true"></div>
     <div class="slot gear-slot${selG ? ' sel' : ''}${g ? ' filled' : ''}" data-slot="gear" data-axle="${i}" tabindex="0" role="button" aria-label="軸${i + 1}の歯車">${gearInner}</div>
     <div class="axle-label">
-      <div class="al-gear">${gl ? esc(gl.text) : '<span class="muted">歯車なし</span>'}</div>
+      <div class="al-gear">${gl ? esc(gl.short) : '<span class="muted">歯車なし</span>'}</div>
       <div class="al-bell">${bl ? `<b style="color:${PITCH_COLORS[b.pitch]}">${esc(bl.pitch)}</b> ${esc(bl.name)}<br><span class="eff">${esc(bl.text)}</span>` : '<span class="muted">鐘なし</span>'}</div>
     </div>
   </div>`;
+}
+
+// 自由演奏の手元のタブ（札が多いので、歯車と鐘を分けて流す量を減らす）
+function trayTabsHTML(c) {
+  const ng = c.gears.filter((g) => !g.locked).length;
+  const nb = c.bells.filter((b) => !b.locked).length;
+  const tab = (v, label, n) => `<button class="tray-tab${(app.trayTab === 'bell') === (v === 'bell') ? ' on' : ''}" data-act="tray-tab" data-v="${v}" role="tab" aria-selected="${(app.trayTab === 'bell') === (v === 'bell')}">${label} <span class="n">${n}</span></button>`;
+  return `<div class="tray-tabs" role="tablist">${tab('gear', '手元の歯車', ng)}${tab('bell', '手元の鐘', nb)}</div>`;
 }
 
 function gearCardHTML(g, i) {
@@ -277,7 +296,7 @@ function gearCardHTML(g, i) {
   const sel = w.sel && w.sel.type === 'gear' && w.sel.idx === i;
   const l = gearLabel(g);
   return `<button class="piece gear-piece${at >= 0 ? ' used' : ''}${sel ? ' sel' : ''}" data-piece="gear:${i}" title="${esc(l.name + '：' + l.text)}">
-    ${isNew(w.c, 'gear:' + g.kind) ? NEW_MARK : ''}${gearSVG(g.p, { size: 46, kind: g.kind, q: g.q })}<span class="pc-text">${esc(l.text)}</span>${at >= 0 ? `<span class="pc-at">軸${at + 1}</span>` : ''}</button>`;
+    ${isNew(w.c, 'gear:' + g.kind) ? NEW_MARK : ''}${gearSVG(g.p, { size: 46, kind: g.kind, q: g.q })}<span class="pc-text">${esc(l.short)}</span>${at >= 0 ? `<span class="pc-at">軸${at + 1}</span>` : ''}</button>`;
 }
 
 function bellCardHTML(b0, i) {
@@ -401,6 +420,7 @@ function tap(target) {
     const idx = w.build[target.axle][target.slot];
     if (idx == null) return;
     w.sel = { type: target.slot, idx, axle: target.axle };
+    if (w.c.free) app.trayTab = target.slot;
     render();
   } else if (target.kind === 'tray') {
     if (w.sel) removeSel();
@@ -593,7 +613,7 @@ function spinGears(tau) {
       const gn = document.getElementById(`gn-${i}`);
       if (gn) gn.textContent = span;
       const gp = document.getElementById(`gp-${i}`);
-      if (gp) gp.setAttribute('d', gearPath(span, 40));
+      if (gp) gp.setAttribute('d', gearPath(span, 40, g.kind));
     }
   });
 }
@@ -835,6 +855,7 @@ function doAct(act, el) {
   switch (act) {
     case 'free': if (freeOpen()) { const f = app.save.free; closeDialogQuiet(); freeGo(parseFreeId(freeId(f?.L, f?.K)) ? f.L : 40, parseFreeId(freeId(f?.L, f?.K)) ? f.K : 4); } break;
     case 'free-L': if (w?.c.free && !w.playing) freeGo(Number(el.dataset.v), w.c.K); break;
+    case 'tray-tab': if (w?.c.free && app.trayTab !== el.dataset.v) { app.trayTab = el.dataset.v; render(); const tr = $('.tray'); if (tr) tr.scrollTop = 0; } break;
     case 'free-K': if (w?.c.free && !w.playing) freeGo(w.c.L, Number(el.dataset.v)); break;
     case 'start': {
       go('list');

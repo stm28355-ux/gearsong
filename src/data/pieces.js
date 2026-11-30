@@ -62,11 +62,13 @@ export const BELL_KINDS = {
   },
 };
 
+// short は手元と軸の下に出す短い文（鳴る間を矢印で並べる）。長い説明は text（図鑑・札の名前）
+const seq = (xs) => xs.join('→') + '…';
 export const GEAR_KINDS = {
-  fixed: { name: '歯車', text: (g) => `${g.p}拍に1回鳴る` },
-  speedup: { name: 'はやまる歯車', text: (g) => `はじめ${g.p}拍。鳴るたびに1拍短くなる（1まで）` },
-  slowdown: { name: 'おそくなる歯車', text: (g) => `はじめ${g.p}拍。鳴るたびに1拍長くなる` },
-  alt: { name: 'かわりばんこ歯車', text: (g) => `${g.p}拍、${g.q}拍、${g.p}拍…の間で鳴る` },
+  fixed: { name: '歯車', text: (g) => `${g.p}拍に1回鳴る`, short: (g) => `${g.p}拍ごと` },
+  speedup: { name: 'はやまる歯車', text: (g) => `はじめ${g.p}拍。鳴るたびに1拍短くなる（1まで）`, short: (g) => seq([g.p, Math.max(1, g.p - 1), Math.max(1, g.p - 2)]) },
+  slowdown: { name: 'おそくなる歯車', text: (g) => `はじめ${g.p}拍。鳴るたびに1拍長くなる`, short: (g) => seq([g.p, g.p + 1, g.p + 2]) },
+  alt: { name: 'かわりばんこ歯車', text: (g) => `${g.p}拍、${g.q}拍、${g.p}拍…の間で鳴る`, short: (g) => seq([g.p, g.q, g.p]) },
 };
 
 export const RULE_KINDS = {
@@ -84,7 +86,7 @@ export function bellLabel(b) {
 }
 export function gearLabel(g) {
   const k = GEAR_KINDS[g.kind || 'fixed'];
-  return { name: k.name, text: k.text(g) };
+  return { name: k.name, text: k.text(g), short: k.short(g) };
 }
 export function ruleLabel(r) {
   const k = RULE_KINDS[r.kind];

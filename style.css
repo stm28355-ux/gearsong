@@ -163,6 +163,23 @@ b.zero, .zero { color: var(--warn); }
 .gear-mark { font-size: 15px; text-anchor: middle; fill: var(--brass-d); font-weight: 700; }
 .gear-ico .gear-num { font-size: 36px; }
 .gear-ico .gear-num-alt { font-size: 24px; }
+/* 歯車の種類は色でも分ける（形も歯車ごとにちがう：art.js の gearPath） */
+.gk-speedup .gear-body { fill: #d0683f; stroke: #7c2c14; }
+.gk-speedup .gear-face { fill: #fde4d6; stroke: #7c2c14; }
+.gk-speedup .gear-mark { fill: #fff; }
+.gk-slowdown .gear-body { fill: #6c95cf; stroke: #284a7e; }
+.gk-slowdown .gear-face { fill: #e3edfb; stroke: #284a7e; }
+.gk-slowdown .gear-mark { fill: #fff; }
+.gk-alt .gear-body { fill: #59ab84; stroke: #22603f; }
+.gk-alt .gear-face { fill: #e0f4e8; stroke: #22603f; }
+.gk-alt .gear-mark { fill: #fff; }
+.gear-mark { font-size: 12px; }
+/* 自由演奏の手元のタブ */
+.tray-tabs { display: flex; gap: 6px; margin-bottom: 8px; position: sticky; top: -10px; z-index: 2; background: var(--paper); padding: 2px 0 6px; }
+.tray-tab { flex: 1 1 0; min-height: 44px; border: 2px solid var(--paper3); border-radius: 8px; background: #fffaf0; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.tray-tab .n { font-weight: 400; color: var(--muted); font-size: 12px; }
+.tray-tab.on { background: var(--brass); border-color: var(--brass-d); }
+.tray-tab.on .n { color: var(--ink); }
 .axle-label { width: 100%; min-height: 64px; color: var(--paper); font-size: 12px; line-height: 1.4; text-align: center; margin-top: 4px; }
 .axle-label .al-gear { font-weight: 700; color: var(--brass-l); }
 .axle-label .eff { opacity: .9; }
@@ -341,6 +358,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   .controls [data-act=skip] { min-width: 0; }
   .controls .btn.big { font-size: 16px; padding: 6px 12px; }
   .selbar { font-size: 13px; }
+  .tray-tabs { top: 0; }
   .title h1 { font-size: 44px; }
 }
 

@@ -3,8 +3,10 @@ import { PITCH_COLORS } from '../data/pieces.js';
 
 const f = (x) => Math.round(x * 100) / 100;
 
-// 歯車の形（中心 0,0）。p=1 は出っ張り1つの丸
-export function gearPath(p, r = 40) {
+// 歯車の形（中心 0,0）。p=1 は出っ張り1つの丸。
+// 種類は色と歯の形で分ける（文字を読まなくても見分けられるように）：
+//   ふつう＝真ちゅう・四角い歯、はやまる＝赤い銅・とがった歯、おそくなる＝青い鋼・まるい歯、かわりばんこ＝緑・長い歯と短い歯が交互
+export function gearPath(p, r = 40, kind = 'fixed') {
   const rIn = r * 0.84;
   const rOut = r;
   const n = Math.max(1, p);
@@ -14,10 +16,15 @@ export function gearPath(p, r = 40) {
   for (let k = 0; k < n; k++) {
     const c = k * step;
     const a0 = c - w * 1.35;
-    const a1 = c - w * 0.75;
-    const a2 = c + w * 0.75;
     const a3 = c + w * 1.35;
-    pts.push([a0, rIn], [a1, rOut], [a2, rOut], [a3, rIn]);
+    if (kind === 'speedup') {
+      pts.push([a0, rIn], [c, rOut * 1.05], [a3, rIn]);
+    } else if (kind === 'slowdown') {
+      for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push([a0 + (a3 - a0) * t, rIn + (rOut - rIn) * 1.05 * Math.sin(Math.PI * t)]); }
+    } else {
+      const top = kind === 'alt' && k % 2 === 1 ? rIn + (rOut - rIn) * 0.4 : rOut;
+      pts.push([a0, rIn], [c - w * 0.75, top], [c + w * 0.75, top], [a3, rIn]);
+    }
     // 歯と歯の間は内側の円をなぞる
     const next = (k + 1) * step - w * 1.35;
     const m = Math.max(1, Math.ceil((next - a3) / 0.25));
@@ -27,15 +34,18 @@ export function gearPath(p, r = 40) {
   return 'M' + pts.map(([a, rr]) => `${f(Math.sin(a) * rr)},${f(-Math.cos(a) * rr)}`).join('L') + 'Z';
 }
 
+// 種類の印（数の下に小さく）。色と形が主で、印は添えるだけ
+export const GEAR_MARK = { fixed: '', speedup: '▲', slowdown: '▼', alt: '⇄' };
+
 export function gearSVG(p, { size = 64, kind = 'fixed', dim = false, q = null } = {}) {
   const r = 40;
-  const mark = kind === 'speedup' ? '−' : kind === 'slowdown' ? '＋' : kind === 'alt' ? '⇄' : '';
-  return `<svg class="gear-ico${dim ? ' dim' : ''}" viewBox="-46 -46 92 92" width="${size}" height="${size}" aria-hidden="true">
-    <path d="${gearPath(p, r)}" class="gear-body"/>
+  const mark = GEAR_MARK[kind] || '';
+  return `<svg class="gear-ico gk-${kind}${dim ? ' dim' : ''}" viewBox="-46 -46 92 92" width="${size}" height="${size}" aria-hidden="true">
+    <path d="${gearPath(p, r, kind)}" class="gear-body"/>
     <circle r="${r * 0.6}" class="gear-face"/>
     <circle cx="0" cy="${-r * 0.92}" r="5" class="gear-pin"/>
     ${kind === 'alt' && q ? `<text y="9" class="gear-num gear-num-alt">${p}/${q}</text>` : `<text y="12" class="gear-num">${p}</text>`}
-    ${mark ? `<text y="30" class="gear-mark">${mark}</text>` : ''}
+    ${mark ? `<text y="34" class="gear-mark">${mark}</text>` : ''}
   </svg>`;
 }
 
