@@ -27,14 +27,14 @@ export function gearPath(p, r = 40) {
   return 'M' + pts.map(([a, rr]) => `${f(Math.sin(a) * rr)},${f(-Math.cos(a) * rr)}`).join('L') + 'Z';
 }
 
-export function gearSVG(p, { size = 64, kind = 'fixed', dim = false } = {}) {
+export function gearSVG(p, { size = 64, kind = 'fixed', dim = false, q = null } = {}) {
   const r = 40;
   const mark = kind === 'speedup' ? '−' : kind === 'slowdown' ? '＋' : kind === 'alt' ? '⇄' : '';
   return `<svg class="gear-ico${dim ? ' dim' : ''}" viewBox="-46 -46 92 92" width="${size}" height="${size}" aria-hidden="true">
     <path d="${gearPath(p, r)}" class="gear-body"/>
     <circle r="${r * 0.6}" class="gear-face"/>
     <circle cx="0" cy="${-r * 0.92}" r="5" class="gear-pin"/>
-    <text y="12" class="gear-num">${p}</text>
+    ${kind === 'alt' && q ? `<text y="9" class="gear-num gear-num-alt">${p}/${q}</text>` : `<text y="12" class="gear-num">${p}</text>`}
     ${mark ? `<text y="30" class="gear-mark">${mark}</text>` : ''}
   </svg>`;
 }

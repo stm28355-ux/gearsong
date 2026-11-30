@@ -162,6 +162,7 @@ b.zero, .zero { color: var(--warn); }
 .gear-num { font-size: 34px; font-weight: 800; text-anchor: middle; fill: var(--ink); font-family: Georgia, serif; }
 .gear-mark { font-size: 15px; text-anchor: middle; fill: var(--brass-d); font-weight: 700; }
 .gear-ico .gear-num { font-size: 36px; }
+.gear-ico .gear-num-alt { font-size: 24px; }
 .axle-label { width: 100%; min-height: 64px; color: var(--paper); font-size: 12px; line-height: 1.4; text-align: center; margin-top: 4px; }
 .axle-label .al-gear { font-weight: 700; color: var(--brass-l); }
 .axle-label .eff { opacity: .9; }

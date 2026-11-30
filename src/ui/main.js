@@ -276,7 +276,7 @@ function gearCardHTML(g, i) {
   const sel = w.sel && w.sel.type === 'gear' && w.sel.idx === i;
   const l = gearLabel(g);
   return `<button class="piece gear-piece${at >= 0 ? ' used' : ''}${sel ? ' sel' : ''}" data-piece="gear:${i}" title="${esc(l.name + '：' + l.text)}">
-    ${isNew(w.c, 'gear:' + g.kind) ? NEW_MARK : ''}${gearSVG(g.p, { size: 46, kind: g.kind })}<span class="pc-text">${esc(l.text)}</span>${at >= 0 ? `<span class="pc-at">軸${at + 1}</span>` : ''}</button>`;
+    ${isNew(w.c, 'gear:' + g.kind) ? NEW_MARK : ''}${gearSVG(g.p, { size: 46, kind: g.kind, q: g.q })}<span class="pc-text">${esc(l.text)}</span>${at >= 0 ? `<span class="pc-at">軸${at + 1}</span>` : ''}</button>`;
 }
 
 function bellCardHTML(b0, i) {
@@ -468,7 +468,7 @@ document.addEventListener('pointermove', (e) => {
     const c = w.c;
     const g = document.createElement('div');
     g.className = 'ghost';
-    g.innerHTML = w.sel.type === 'gear' ? gearSVG(c.gears[w.sel.idx].p, { size: 56, kind: c.gears[w.sel.idx].kind }) : (() => { const b = withDefaults(c.bells[w.sel.idx]); return bellSVG(b.kind, b.pitch, { size: 52 }); })();
+    g.innerHTML = w.sel.type === 'gear' ? gearSVG(c.gears[w.sel.idx].p, { size: 56, kind: c.gears[w.sel.idx].kind, q: c.gears[w.sel.idx].q }) : (() => { const b = withDefaults(c.bells[w.sel.idx]); return bellSVG(b.kind, b.pitch, { size: 52 }); })();
     document.body.appendChild(g);
     drag.ghost = g;
     document.body.classList.add('dragging');
@@ -754,7 +754,7 @@ function bookHTML() {
   const gears = Object.keys(GEAR_KINDS).map((k) => {
     const f = FIRST['gear:' + k];
     const g = f ? f.piece : { kind: k, p: 3 };
-    return entry('gear:' + k, GEAR_KINDS[k].name, gearSVG(g.p, { size: 48, kind: k }), k === 'fixed' ? `数の拍ごとに1回鳴る（${g.p}なら ${g.p}・${g.p * 2}・${g.p * 3}…拍目）` : gearLabel(g).text);
+    return entry('gear:' + k, GEAR_KINDS[k].name, gearSVG(g.p, { size: 48, kind: k, q: g.q }), k === 'fixed' ? `数の拍ごとに1回鳴る（${g.p}なら ${g.p}・${g.p * 2}・${g.p * 3}…拍目）` : gearLabel(g).text);
   }).join('');
   const rules = Object.keys(RULE_KINDS).map((k) => {
     const f = FIRST['rule:' + k];
