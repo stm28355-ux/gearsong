@@ -43,7 +43,7 @@ export const COMMISSIONS = [
   {
     id: '1-5', chapter: 1, title: '四つの和音', from: '花屋の姉妹',
     text: '4つの鐘が全部重なると ×8。でも、重なる拍は少なくなる。',
-    L: 36, K: 4, gears: [g(1), g(2), g(3), g(4), g(5), g(6)], bells: [suzu(0, 3), suzu(2, 2), suzu(4, 1), bell('ookane', 7)], rules: [],
+    L: 40, K: 4, gears: [g(1), g(2), g(4), g(5), g(8), g(10)], bells: [suzu(0, 3), suzu(2, 2), suzu(4, 1), bell('ookane', 7)], rules: [],
   },
   {
     id: '1-6', chapter: 1, title: '町の広場の時計', from: '町長',
@@ -65,7 +65,7 @@ export const COMMISSIONS = [
   {
     id: '2-3', chapter: 2, title: 'ひとりがね', from: '灯台守',
     text: 'ひとりがねは、ひとりで鳴ると5倍。ひとりで鳴る回数が一番多い歯車は？',
-    L: 36, K: 3, gears: [g(2), g(3), g(4), g(5), g(6)], bells: [suzu(0, 2), suzu(4, 2), bell('hitori', 2)], rules: [],
+    L: 40, K: 3, gears: [g(2), g(4), g(5), g(7), g(10)], bells: [suzu(0, 2), suzu(4, 1), bell('hitori', 2)], rules: [],
   },
   {
     id: '2-4', chapter: 2, title: '育つ和音', from: '果物屋',
@@ -99,13 +99,13 @@ export const COMMISSIONS = [
   {
     id: '3-3', chapter: 3, title: 'しめのかね', from: '仕立て屋',
     text: 'しめのかねは、最後の拍に鳴ると ×5。最後の拍に鳴る歯車は？',
-    L: 36, K: 3, gears: [g(2), g(3), g(4), g(5), g(7), g(8)], bells: [suzu(0, 2), suzu(4, 1), bell('shime', 7)],
+    L: 40, K: 3, gears: [g(2), g(3), g(4), g(5), g(7), g(8)], bells: [suzu(0, 2), suzu(4, 1), bell('shime', 7)],
     rules: [],
   },
   {
     id: '3-4', chapter: 3, title: 'かなづち', from: '鍛冶屋',
     text: 'かなづちは、3つ以上の和音で鳴るたびに、その和音の鐘をずっと強くする。',
-    L: 36, K: 4, gears: [g(2), g(3), g(4), g(6), g(9), g(12)], bells: [suzu(0, 1), suzu(2, 1), suzu(4, 1), bell('kanazuchi', 1)],
+    L: 40, K: 4, gears: [g(2), g(3), g(4), g(5), g(8), g(10)], bells: [suzu(0, 2), suzu(2, 1), suzu(4, 1), bell('kanazuchi', 1)],
     rules: [],
   },
   {
@@ -132,8 +132,8 @@ export const COMMISSIONS = [
   {
     id: '4-2', chapter: 4, title: 'おそくなる歯車', from: '眠れない王子',
     text: 'おそくなる歯車は、鳴るたびに間が1拍のびる（1・3・6・10・15…拍目）。手拍子の拍と合わせると？',
-    L: 36, K: 3, gears: [slow(1), g(2), g(3), g(4), g(5)], bells: [suzu(0, 2), suzu(4, 1), bell('ookane', 7)],
-    rules: [{ kind: 'claps', beats: [10, 21, 36], x: 4 }],
+    L: 36, K: 3, gears: [slow(1), g(2), g(3), g(4), g(5)], bells: [suzu(0, 4), suzu(4, 1), bell('ookane', 7)],
+    rules: [{ kind: 'claps', beats: [10, 21, 36], x: 5 }],
   },
   {
     id: '4-3', chapter: 4, title: 'かわりばんこ', from: '踊りの先生',
