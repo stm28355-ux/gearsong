@@ -60,7 +60,7 @@ export const COMMISSIONS = [
   {
     id: '2-2', chapter: 2, title: 'ひびきがね', from: '合唱団の指揮者',
     text: 'ひびきがねは、いっしょに鳴る鐘が多いほど大きい。',
-    L: 36, K: 4, gears: [g(2), g(3), g(4), g(6), g(9)], bells: [suzu(0, 2), suzu(2, 2), suzu(4, 1), bell('hibiki', 5)], rules: [],
+    L: 36, K: 4, gears: [g(2), g(3), g(4), g(5), g(8)], bells: [suzu(0, 2), suzu(2, 2), suzu(4, 1), bell('hibiki', 5)], rules: [],
   },
   {
     id: '2-3', chapter: 2, title: 'ひとりがね', from: '灯台守',
@@ -80,7 +80,7 @@ export const COMMISSIONS = [
   {
     id: '2-6', chapter: 2, title: '収穫祭', from: '村の楽団',
     text: '3つのくせを全部使う、お祭りの曲。2章のまとめ。',
-    L: 48, K: 5, gears: [g(2), g(3), g(4), g(5), g(6), g(8), g(12)], bells: [suzu(0, 2), bell('sodachi', 2), bell('hitori', 4), bell('hibiki', 5), bell('ookane', 7), suzu(3, 1)], rules: [],
+    L: 48, K: 5, gears: [g(2), g(3), g(4), g(5), g(6), g(8), g(12)], bells: [suzu(0, 2), bell('sodachi', 2), bell('hitori', 4, { v: 4 }), bell('hibiki', 5), bell('ookane', 7), suzu(3, 1)], rules: [],
   },
 
   // ── 3章 拍の決まり ──
