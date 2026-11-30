@@ -21,6 +21,7 @@
 html, body { margin: 0; }
 body {
   min-height: 100vh;
+  overflow-x: clip;
   background:
     radial-gradient(ellipse at 50% -10%, rgba(255, 220, 160, .18), transparent 60%),
     repeating-linear-gradient(90deg, rgba(0, 0, 0, .05) 0 2px, transparent 2px 9px),
@@ -179,7 +180,7 @@ b.zero, .zero { color: var(--warn); }
 .ro-beat { font-variant-numeric: tabular-nums; font-size: 18px; min-width: 96px; }
 .ro-beat .of { opacity: .7; font-size: 14px; margin-left: 4px; }
 .ro-score { font-variant-numeric: tabular-nums; font-size: 30px; font-weight: 800; color: var(--brass-l); min-width: 150px; display: inline-block; transform-origin: 30% 60%; position: relative; }
-.ro-gain { position: absolute; left: 100%; top: 0; margin-left: 6px; pointer-events: none; user-select: none; white-space: nowrap; font-weight: 800; color: #ffe39a; text-shadow: 0 2px 0 #0008; }
+.ro-gain { position: absolute; left: 0; bottom: 100%; pointer-events: none; user-select: none; white-space: nowrap; font-weight: 800; color: #ffe39a; text-shadow: 0 2px 0 #0008; }
 .ro-gain.zero { color: #b9c3d6; }
 .ro-gain.big { color: #fff1b8; text-shadow: 0 0 10px rgba(255,214,120,.9), 0 2px 0 #0008; }
 .ro-calc { font-size: 18px; min-height: 54px; line-height: 1.5; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; transition: opacity .2s; }
@@ -268,6 +269,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .help-row { display: flex; gap: 12px; align-items: center; }
 .help-row p { margin: 4px 0; }
 .help-fig { max-width: 100%; height: auto; background: #fffaf0; border-radius: 8px; }
+.fig-scroll { overflow-x: auto; max-width: 100%; }
+@media (max-width: 760px) { .fig-scroll .help-fig { max-width: none; } }
 .hf-num { font-size: 10px; text-anchor: middle; fill: var(--muted); }
 .hf-lbl { font-size: 11px; fill: var(--ink); }
 .hf-hit { fill: #f7e39a; }
@@ -316,7 +319,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   .empty-slot { width: 66px; height: 66px; }
   .axle-label { font-size: 11px; min-height: 72px; }
   .readout { grid-template-columns: auto 1fr; gap: 2px 10px; padding: 6px 10px; }
-  .ro-calc { grid-column: 1 / -1; font-size: 16px; min-height: 48px; }
+  .ro-calc { grid-column: 1 / -1; font-size: 18px; min-height: 54px; }
   .mini-teach { display: block; width: 100%; margin: 0 0 4px; background: #fff6d6; border-left: 4px solid var(--brass); padding: 4px 8px; border-radius: 4px; font-size: 13px; line-height: 1.5; }
   .info .req .teach { display: none; }
   .ro-score { font-size: 24px; min-width: 0; }
@@ -339,6 +342,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   .tray { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow-y: auto; }
   .tray .pieces { gap: 6px; }
   .axle { width: 118px; }
+  .axles.k6 { gap: 8px; }
+  .axles.k6 .axle { width: 104px; }
 }
 
 /* スマホ：点の帯は下のボタンの帯に隠れないよう、その上に止まる（確かめ 5） */

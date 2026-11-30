@@ -20,7 +20,7 @@ function rhythmFigure() {
     for (let t = p; t <= L; t += p) s += `<circle cx="${50 + (t - 1) * cw}" cy="${y}" r="6" fill="${PITCH_COLORS[pitch]}"/>`;
   });
   s += `<text x="${50 + 5 * cw}" y="88" class="hf-x">×2</text><text x="${50 + 11 * cw}" y="88" class="hf-x">×2</text>`;
-  return s + '</svg>';
+  return '<div class="fig-scroll">' + s + '</svg></div>';
 }
 
 // 歯車ごとに鳴る拍を並べた図（rows: [名前, 鳴る拍の配列, 高さ]）
@@ -35,7 +35,7 @@ function beatsFigure(rows, L, label) {
     s += `<text x="4" y="${y + 4}" class="hf-lbl">${name}</text>`;
     for (const t of beats) if (t <= L) s += `<circle cx="${86 + (t - 1) * cw}" cy="${y}" r="6" fill="${PITCH_COLORS[pitch]}"/>`;
   });
-  return s + '</svg>';
+  return '<div class="fig-scroll">' + s + '</svg></div>';
 }
 const upTo = (L, f) => { const out = []; for (let t = 1; t <= L; t++) if (f(t)) out.push(t); return out; };
 
@@ -47,9 +47,9 @@ function chapterHelp(open) {
     : `<section class="muted"><h4>${ch}章：？</h4><p>${ch}章が開くと、ここに出る。</p></section>`);
   sec(2, '鐘のくせ', `<div class="help-row">${bellSVG('sodachi', 2, { size: 40 })}<p><b>そだちがね</b>は鳴るたびに音 +1。よく鳴る歯車ほど育つ。</p></div>
     <div class="help-row">${bellSVG('hibiki', 5, { size: 40 })}<p><b>ひびきがね</b>は、いっしょに鳴った鐘1つにつき音 +2。和音の中で強い。</p></div>
-    <div class="help-row">${bellSVG('hitori', 4, { size: 40 })}<p><b>ひとりがね</b>は、ひとりで鳴ると ×5。わざと重ならない歯車に。</p></div>`);
+    <div class="help-row">${bellSVG('hitori', 4, { size: 40 })}<p><b>ひとりがね</b>は、ひとりで鳴ると ×5。ひとりで鳴る回数が多い歯車に（ほかの鐘はおたがいに重ねる）。</p></div>`);
   sec(3, '拍の決まり', `${beatsFigure([['強拍', upTo(16, (t) => t % 4 === 0), 2], ['歯車4', upTo(16, (t) => t % 4 === 0), 4], ['歯車3', upTo(16, (t) => t % 3 === 0), 0]], 16, '強拍と歯車4・歯車3')}
-    <p><b>強拍</b>（4の倍数の拍 ×2）、<b>手拍子</b>（決まった拍 ×3 など）、<b>終わりの一打</b>（最後の拍 ×5）。決まった拍に大きな和音を合わせる。12拍目は強拍で、歯車4と歯車3が重なる。</p>
+    <p><b>強拍</b>（4の倍数の拍 ×2）、<b>手拍子</b>（決まった拍 ×3 など）、<b>終わりの一打</b>（最後の拍 ×3 など。数は依頼で決まる）。決まった拍に大きな和音を合わせる。12拍目は強拍で、歯車4と歯車3が重なる。</p>
     <p><b>かなづち</b>は3つ以上の和音に入るたびに、その和音の鐘をずっと強くする。<b>しめのかね</b>は最後の拍に鳴ると ×5。</p>`);
   const fast = [6, 11, 15, 18, 20, 21, 22, 23, 24];
   const slow = [1, 3, 6, 10, 15, 21];
@@ -57,7 +57,7 @@ function chapterHelp(open) {
   sec(4, 'かわる歯車', `${beatsFigure([['はやまる6', fast, 1], ['おそくなる1', slow, 3], ['かわりばんこ2/3', alt, 5]], 24, 'はやまる・おそくなる・かわりばんこの歯車が鳴る拍')}
     <p><b>はやまる歯車</b>（−）は鳴るたびに1拍ずつ間が短くなる（1まで）。<b>おそくなる歯車</b>（＋）は1拍ずつ長くなる。<b>かわりばんこ歯車</b>（⇄）は2つの間を交互に。歯車の数は鳴らしている間に変わって見える。</p>
     <p><b>ふたごがね</b>は和音の数を2つ分に数える。<b>かがみがね</b>はいっしょに鳴った一番大きい音をまねる。<b>しずかに</b>の依頼では、多すぎる和音は0点。</p>`);
-  sec(5, 'ぜんまい', `<p><b>ぜんまい</b>：鐘を打てる回数が決まっている（和音は鳴った鐘の数だけ使う）。足りなくなった拍で曲が止まる。速い歯車ばかりだと、曲の途中で止まる。</p>
+  sec(5, 'ぜんまい', `<p><b>ぜんまい</b>：鐘を打てる回数が決まっている（和音は鳴った鐘の数だけ使う）。足りなくなった拍で曲が止まる。止まっても、それまでの点は残る。打てる回数を大きな和音に使い切るのが考えどころ。</p>
     <div class="help-row">${bellSVG('shizuku', 3, { size: 40 })}<p><b>しずくがね</b>は、何も鳴らない拍の数だけ大きくなる。</p></div>
     <div class="help-row">${bellSVG('yobi', 0, { size: 40 })}<p><b>よびがね</b>は、決まった高さの鐘といっしょに鳴ると、その拍 ×3。</p></div>`);
   return parts.join('');
@@ -84,7 +84,7 @@ export function helpHTML(open = 1) {
     <ul>
       <li>重なる歯車（2・3・6、4・8 など）を選ぶと、大きな和音が多く鳴る</li>
       <li>音の大きい鐘は、よく鳴る歯車か、大きな和音に入る歯車に</li>
-      <li>わざと重ならない歯車を選んだほうがよい鐘もある</li>
+      <li>ひとりで鳴ったほうがよい鐘もある（ほかの鐘をおたがいに重ねると、ひとりの拍が増える）</li>
       <li>こまったら、組む画面の「ヒントを見る」</li>
     </ul>
   </section>

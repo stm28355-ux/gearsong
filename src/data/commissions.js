@@ -155,7 +155,7 @@ export const COMMISSIONS = [
   },
   {
     id: '4-6', chapter: 4, title: '時計塔の大修理', from: '時計職人の組合',
-    text: 'かわる歯車を全部使う、時計塔の曲。4章のまとめ。',
+    text: 'かわる歯車がたくさん入った、時計塔の曲。どれを使うかも考えどころ。4章のまとめ。',
     L: 48, K: 5, gears: [fast(8), slow(2), alt(2, 3), g(3), g(4), g(5), g(6)],
     bells: [bell('sodachi', 2), bell('futago', 4), bell('kagami', 5), bell('ookane', 7), bell('kanazuchi', 1), suzu(0, 2)],
     rules: [{ kind: 'strong', every: 4, x: 2 }, { kind: 'finale', x: 3 }],
@@ -164,7 +164,7 @@ export const COMMISSIONS = [
   // ── 5章 ぜんまい ──
   {
     id: '5-1', chapter: 5, title: 'ぜんまい', from: '旅の人形師',
-    text: '鐘を打てるのは全部で18回。速い歯車ばかりだと、曲の途中で止まる。',
+    text: '鐘を打てるのは全部で18回。止まっても、それまでの点は残る。',
     L: 36, K: 3, gears: [g(1), g(2), g(3), g(4), g(6), g(9)], bells: [suzu(0, 3), suzu(2, 2), suzu(4, 1)],
     rules: [{ kind: 'spring', s: 18 }],
   },

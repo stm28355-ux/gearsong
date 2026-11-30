@@ -118,8 +118,9 @@ function openWork(id) {
   const rec = fp ? app.save.free : app.save.progress[id];
   const empty = () => Array.from({ length: c.K }, () => ({ gear: null, bell: null }));
   let build = empty();
-  const src = rec?.cur || rec?.build;
-  if (src) src.forEach((a, i) => { if (i < c.K && a) build[i] = { gear: a.gear ?? null, bell: a.bell ?? null }; });
+  const src = Array.isArray(rec?.cur) ? rec.cur : Array.isArray(rec?.build) ? rec.build : null;
+  const num = (v) => (Number.isInteger(v) ? v : null);
+  if (src) src.forEach((a, i) => { if (i < c.K && a && typeof a === 'object') build[i] = { gear: num(a.gear), bell: num(a.bell) }; });
   // 依頼の札が変わった版の古い保存は、組み方だけ捨てる（開けなくならないように）
   if (validateBuild(c, build).length) build = empty();
   app.work = { c, build, sel: null, hist: [], res: play(c, build), playing: null, shown: 0, msg: '' };
@@ -200,14 +201,19 @@ function hintHTML() {
   if (lv === 0) return '<div class="hint"><button class="btn small" data-act="hint">ヒントを見る</button></div>';
   let h = `<div class="hint"><p class="hint-text"><b>ヒント</b> ${esc(c.hint)}</p>`;
   if (lv === 1) return h + '<button class="btn small" data-act="hint">もっと（AI の一番から1組）</button></div>';
+  const st = STARS[c.id];
+  const bname = (bi) => { const bl = bellLabel(c.bells[bi]); const dup = c.bells.filter((x) => x.kind === c.bells[bi].kind).length > 1; return dup ? `${bl.pitch}の${bl.name}` : bl.name; };
+  const gname = (gi) => { const gg = c.gears[gi]; return `${gearLabel(gg).name}${gg.p}${gg.q ? '/' + gg.q : ''}`; };
   const pair = hintPair();
-  if (pair) {
-    const gl = gearLabel(c.gears[pair[0]]);
-    const bl = bellLabel(c.bells[pair[1]]);
-    const gg = c.gears[pair[0]];
-    const gname = `${gl.name}${gg.p}${gg.q ? '/' + gg.q : ''}`;
-    h += `<p class="hint-text"><b>AI の一番では</b> ${esc(gname)} に ${esc(bl.pitch)}の${esc(bl.name)}。${(STARS[c.id]?.build || []).length < c.K ? `（一番は軸を${STARS[c.id].build.length}つだけ使う）` : ''}</p>`;
-  } else h += '<p class="hint-text">今の組み方は、AI の一番と同じ組をもう全部使っている。</p>';
+  if (st && (w.res?.total ?? 0) >= st.opt) h += '<p class="hint-text">今の組み方で、AI の一番と同じ点（完ぺき）。</p>';
+  else if (pair) {
+    h += `<p class="hint-text"><b>AI の一番では</b> ${esc(gname(pair[0]))} に ${esc(bname(pair[1]))}。${(st?.build || []).length < c.K ? `（一番は軸を${st.build.length}つだけ使う）` : ''}</p>`;
+  } else {
+    const extra = w.build.findIndex((x) => x.gear != null && x.bell != null && !(st?.build || []).some(([g, bb]) => g === x.gear && bb === x.bell));
+    h += extra >= 0
+      ? `<p class="hint-text">AI の一番の組は全部ある。軸${extra + 1}の組（${esc(gname(w.build[extra].gear))} に ${esc(bname(w.build[extra].bell))}）は一番にない。外すと？</p>`
+      : '<p class="hint-text">今の組み方は、AI の一番と同じ組をもう全部使っている。</p>';
+  }
   return h + '</div>';
 }
 // AI の一番の組のうち、今の組み方にまだない1組（見せるたびに同じ物）
@@ -326,6 +332,7 @@ function calcHTML(b) {
   const c = app.work.c;
   const parts = b.ring.map((i, k) => {
     const bl = withDefaults(c.bells[app.work.build[i].bell]);
+    if (bl.kind === 'hitori' && b.count === 1 && bl.x > 1 && b.tones[k] % bl.x === 0) return `<span style="color:${PITCH_COLORS[bl.pitch]}">${fmt(b.tones[k] / bl.x)} ×${bl.x}<small>ひとり</small></span>`;
     return `<span style="color:${PITCH_COLORS[bl.pitch]}">${fmt(b.tones[k])}</span>`;
   }).join('＋');
   const ms = b.mults.map((m) => `×${m.x}<small>${{ strong: '強拍', claps: '手拍子', finale: '終わり', shime: 'しめ', yobi: 'よび' }[m.why] || ''}</small>`).join(' ');
@@ -466,9 +473,21 @@ document.addEventListener('pointermove', (e) => {
   }
   if (drag.moving) {
     drag.ghost.style.transform = `translate(${e.clientX - 28}px, ${e.clientY - 28}px)`;
+    drag.cy = e.clientY;
+    if (!drag.scrolling) { drag.scrolling = true; requestAnimationFrame(edgeScroll); }
     e.preventDefault();
   }
 });
+// 持って画面の上下の端に来たら、画面を流す（遠い軸まで運べるように）
+function edgeScroll() {
+  if (!drag?.moving) return;
+  const top = 80;
+  const bottom = window.innerHeight - (window.innerWidth <= 760 ? 150 : 80);
+  const y = drag.cy;
+  const v = y < top ? -(top - y) / 3 : y > bottom ? (y - bottom) / 3 : 0;
+  if (v) window.scrollBy(0, Math.max(-24, Math.min(24, v)));
+  requestAnimationFrame(edgeScroll);
+}
 document.addEventListener('pointerup', (e) => {
   if (!drag) return;
   const d = drag;
@@ -562,7 +581,7 @@ function spinGears(tau) {
     if (!rot || !ax || a.bell == null) return;
     const { frac, span } = axleAngle(ax, tau);
     // 1回まわるのが 0.5 秒より速いと目で追えないので、まわさずピンを上に置いたまま（鳴るときに鐘が揺れて光る）
-    const fast = span && span * BEAT_MS / (app.save.settings.speed || 1) < 500;
+    const fast = span && span * BEAT_MS / (app.save.settings.speed || 1) < 600;
     rot.setAttribute('transform', `rotate(${fast ? 0 : (frac * 360).toFixed(1)})`);
     const g = w.c.gears[a.gear];
     if (g.kind !== 'fixed' && span && w.spans[i] !== span) {
@@ -596,10 +615,11 @@ function popScore(b) {
 function floatGain(b) {
   const box = document.querySelector('.readout .ro-score');
   if (!box || !box.animate) return;
+  if (!b.zero && !b.score) return;
   const f = document.createElement('span');
   f.className = 'ro-gain' + (b.zero ? ' zero' : '') + (b.count >= 4 ? ' big' : '');
   f.textContent = b.zero ? '0' : '+' + fmt(b.score);
-  f.style.fontSize = Math.min(18 + b.count * 4, 38) + 'px';
+  f.style.fontSize = Math.min(18 + b.count * 4, window.innerWidth < 700 ? 24 : 38) + 'px';
   f.setAttribute('aria-hidden', 'true');
   box.appendChild(f);
   const a = f.animate([{ transform: 'translateY(0) scale(.7)', opacity: 0 }, { transform: 'translateY(-14px) scale(1.1)', opacity: 1, offset: 0.25 }, { transform: 'translateY(-34px) scale(1)', opacity: 0 }], { duration: 900, easing: 'ease-out' });
@@ -662,7 +682,7 @@ function showResult(info) {
     <div class="r-score"><span class="lbl">点</span> ${fmt(info.total)}</div>
     ${info.free ? '<p class="r-line">自由演奏（記録はしない）</p>' : `<div class="r-stars">${starsRow}</div>
     <p class="r-line">${perfect ? '<b class="crown">♛ 完ぺき！</b> AI が見つけた一番と同じ点' : toNext ? `次の★まで あと ${fmt(toNext - info.total)}` : `★3！ 完ぺき（${fmt(st.opt)}）まで あと ${fmt(st.opt - info.total)}`}</p>`}
-    ${res.stoppedAt != null ? `<p class="r-line warn">ぜんまいが切れて、${res.stoppedAt}拍目で止まった</p>` : ''}
+    ${res.stoppedAt != null ? `<p class="r-line">ぜんまいを使い切った（${res.stoppedAt}拍目まで）</p>` : ''}
     <ul class="r-facts">
       ${topBeat && topBeat.score ? `<li>一番大きい拍：${topBeat.t}拍目（${CHORD_NAMES[topBeat.count]}）${fmt(topBeat.score)}点</li>` : ''}
       ${tb ? `<li>一番働いた鐘：${esc(tb.pitch)}の${esc(tb.name)}（${fmt(res.bellScore[topBell])}点）</li>` : ''}
@@ -681,12 +701,14 @@ function openDialog(inner, kind = '') {
   const root = $('#dialog-root');
   root.innerHTML = `<div class="dlg ${kind}" data-dlg="1">${inner}</div>`;
   app.dialog = kind;
+  $('#app').inert = true;
   const btn = root.querySelector('.dlg-btns .primary:not([disabled])') || root.querySelector('button');
   if (btn) btn.focus({ preventScroll: true });
 }
 function closeDialog() {
   $('#dialog-root').innerHTML = '';
   app.dialog = null;
+  $('#app').inert = false;
   if (app.screen === 'work' && !app.work?.playing) render();
 }
 
@@ -706,18 +728,18 @@ function bookHTML() {
   const bells = Object.keys(BELL_KINDS).map((k) => {
     const f = FIRST['bell:' + k];
     const b = withDefaults(f ? f.piece : { kind: k, pitch: 0 });
-    return entry('bell:' + k, BELL_KINDS[k].name, bellSVG(k, b.pitch, { size: 44 }), k === 'suzu' ? '音 1〜3（札に書いてある）' : bellLabel(b).text);
+    return entry('bell:' + k, BELL_KINDS[k].name, bellSVG(k, b.pitch, { size: 44 }), k === 'suzu' ? '札に書いてある音（1〜4）' : bellLabel(b).text);
   }).join('');
   const gears = Object.keys(GEAR_KINDS).map((k) => {
     const f = FIRST['gear:' + k];
     const g = f ? f.piece : { kind: k, p: 3 };
-    return entry('gear:' + k, GEAR_KINDS[k].name, gearSVG(g.p, { size: 48, kind: k }), k === 'fixed' ? '数の拍ごとに1回鳴る（3なら 3・6・9…拍目）' : gearLabel(g).text);
+    return entry('gear:' + k, GEAR_KINDS[k].name, gearSVG(g.p, { size: 48, kind: k }), k === 'fixed' ? `数の拍ごとに1回鳴る（${g.p}なら ${g.p}・${g.p * 2}・${g.p * 3}…拍目）` : gearLabel(g).text);
   }).join('');
   const rules = Object.keys(RULE_KINDS).map((k) => {
     const f = FIRST['rule:' + k];
     return f ? entry('rule:' + k, RULE_KINDS[k].name, '<span class="bi-rule">決</span>', ruleLabel(f.piece).text + '（依頼によって数がちがう）') : '';
   }).join('');
-  const chord = [1, 2, 3, 4, 5, 6].map((n) => `${n}つ ×${chordMult(n)}`).join('・');
+  const chord = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `${n}つ ×${chordMult(n)}`).join('・');
   return `<section><h4>和音の倍率</h4><p>${chord}</p></section>
     <section><h4>鐘</h4><div class="book-grid">${bells}</div></section>
     <section><h4>歯車</h4><div class="book-grid">${gears}</div></section>
@@ -869,7 +891,7 @@ async function copyCode() {
   $('#code-copied').textContent = ok ? '写した（貼り付けられる）' : '写せなかった。文字列を長押しか選んで写す';
 }
 
-function closeDialogQuiet() { $('#dialog-root').innerHTML = ''; app.dialog = null; }
+function closeDialogQuiet() { $('#dialog-root').innerHTML = ''; app.dialog = null; $('#app').inert = false; }
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.id === 'code-in') { e.preventDefault(); loadCode(); return; }
