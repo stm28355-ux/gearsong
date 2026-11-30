@@ -150,7 +150,7 @@ function workHTML() {
   const goal = c.free ? '<span class="goal-best">記録も★もない。好きに鳴らす</span>' : st.stars.map((x, i) => `<span class="goal-star${nst > i ? ' got' : ''}">★${i + 1} ${fmt(x)}</span>`).join('');
   return `<header class="bar work-bar">
       <button class="btn" data-act="list">← 一覧</button>
-      <h2><span class="cid">${c.id}</span> ${esc(c.title)}</h2>
+      <h2>${c.free ? '' : `<span class="cid">${c.id}</span> `}${esc(c.title)}</h2>
       <div class="goal">${goal}${c.free ? '' : `<span class="goal-best">一番 ${best ? fmt(best) : '—'}${isPerfect(c.id, best) ? ' <i class="crown">♛</i>' : ''}</span>`}</div>
       <button class="btn small" data-act="code" aria-label="設計図"><span class="lg">設計図</span><span class="sm">設</span></button>
       <button class="btn small" data-act="book" aria-label="図鑑"><span class="lg">図鑑</span><span class="sm">図</span></button>
@@ -678,7 +678,7 @@ function showResult(info) {
   const toNext = st.stars.find((x) => x > info.total);
   const starsRow = [0, 1, 2].map((i) => `<span class="rs${info.nowStars > i ? ' got' : ''}${info.nowStars > i && info.prevStars <= i ? ' new' : ''}" style="--d:${Math.max(0, i - info.prevStars) * 0.17 + 0.18}s">★</span>`).join('');
   const html = `<div class="dlg-box result${perfect ? ' is-perfect' : ''}">
-    <h3><span class="cid">${c.id}</span> ${esc(c.title)}</h3>
+    <h3>${c.free ? '' : `<span class="cid">${c.id}</span> `}${esc(c.title)}</h3>
     <div class="r-score"><span class="lbl">点</span> ${fmt(info.total)}</div>
     ${info.free ? '<p class="r-line">自由演奏（記録はしない）</p>' : `<div class="r-stars">${starsRow}</div>
     <p class="r-line">${perfect ? '<b class="crown">♛ 完ぺき！</b> AI が見つけた一番と同じ点' : toNext ? `次の★まで あと ${fmt(toNext - info.total)}` : `★3！ 完ぺき（${fmt(st.opt)}）まで あと ${fmt(st.opt - info.total)}`}</p>`}
@@ -851,12 +851,12 @@ function showCode(msg = '') {
   const w = app.work;
   const s = encodeBuild(w.c.id, w.build);
   openDialog(`<div class="dlg-box code-dlg">
-    <h3>設計図（${w.c.id}）</h3>
+    <h3>設計図（${w.c.free ? '自由演奏' : w.c.id}）</h3>
     <p class="small">今の組み方を短い文字列にした物。写して残したり、人に渡したりできる。</p>
     <div class="code-row"><input class="code-text" id="code-out" readonly value="${esc(s)}" aria-label="今の組み方の文字列"><button class="btn" data-act="code-copy">写す</button></div>
     <p class="small" id="code-copied" aria-live="polite"></p>
     <h4>読み込む</h4>
-    <div class="code-row"><input class="code-text" id="code-in" placeholder="GS1:${w.c.id}|… を貼る" aria-label="読み込む文字列" ${w.playing ? 'disabled' : ''}><button class="btn primary" data-act="code-load" ${w.playing ? 'disabled' : ''}>読み込む</button></div>
+    <div class="code-row"><input class="code-text" id="code-in" placeholder="GS1:… を貼る" aria-label="読み込む文字列" ${w.playing ? 'disabled' : ''}><button class="btn primary" data-act="code-load" ${w.playing ? 'disabled' : ''}>読み込む</button></div>
     <p class="small warn" id="code-msg" aria-live="polite">${esc(msg)}</p>
     <div class="dlg-btns"><button class="btn" data-act="close-dlg">閉じる</button></div>
   </div>`, 'code');
@@ -876,6 +876,7 @@ function loadCode() {
       closeDialogQuiet(); freeGo(fp.L, fp.K, r2.build); blip('put'); return;
     }
   }
+  if (w.c.free && !parseFreeId(decodeBuild(raw).id)) { $('#code-msg').textContent = '読めなかった：自由演奏の設計図ではない'; blip('error'); return; }
   const r = importBuild(w.c, raw);
   if (r.error) { $('#code-msg').textContent = '読めなかった：' + r.error; blip('error'); return; }
   closeDialogQuiet();
