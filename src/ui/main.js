@@ -543,7 +543,7 @@ function startPlay() {
         if (b.count) {
           ringChord(b.ring.map((i) => w.c.bells[w.build[i].bell]), { loud: b.count >= 4 ? 1.35 : 1 });
           if (b.count >= 4) flashBig(b.count);
-          for (const i of b.ring) swing(i, b.count);
+          b.ring.forEach((i, k) => { swing(i, b.count); toneTag(i, b.tones[k]); });
           popScore(b);
         }
         updateReadout(t, score, b);
@@ -601,6 +601,19 @@ function swing(i, count) {
   el.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${deg}deg)` }, { transform: `rotate(${-deg * 0.7}deg)` }, { transform: `rotate(${deg * 0.4}deg)` }, { transform: 'rotate(0deg)' }], { duration: 520, easing: 'ease-out' });
   const slot = el.closest('.axle');
   if (slot && slot.animate) slot.animate([{ boxShadow: `0 0 0 0 rgba(255,214,120,0)` }, { boxShadow: `0 0 ${10 + count * 6}px ${2 + count * 2}px rgba(255,214,120,.75)` }, { boxShadow: '0 0 0 0 rgba(255,214,120,0)' }], { duration: 600 });
+}
+
+// 鳴った軸の上に、その鐘の音を小さく出す（18px、0.7秒）
+function toneTag(i, tone) {
+  const slot = document.getElementById(`bh-${i}`)?.closest('.axle');
+  if (!slot || !slot.animate) return;
+  const f = document.createElement('span');
+  f.className = 'tone-tag';
+  f.textContent = fmt(tone);
+  f.setAttribute('aria-hidden', 'true');
+  slot.appendChild(f);
+  const a = f.animate([{ opacity: 0, transform: 'translate(-50%, 4px)' }, { opacity: 1, transform: 'translate(-50%, -4px)', offset: 0.2 }, { opacity: 1, transform: 'translate(-50%, -8px)', offset: 0.75 }, { opacity: 0, transform: 'translate(-50%, -12px)' }], { duration: 700, easing: 'ease-out' });
+  a.onfinish = () => f.remove();
 }
 
 function popScore(b) {
