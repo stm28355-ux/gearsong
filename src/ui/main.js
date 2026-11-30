@@ -811,7 +811,18 @@ function freeGo(L, K, build) {
   const src = w?.c.free ? w.build : app.save.free?.cur;
   const keep = build || (Array.isArray(src) ? src : []);
   app.save.free = { L, K, cur: keep.slice(0, K) };
+  // 長さ・軸を変えても、組み方の「元に戻す」は続ける（軸の数に合わせて切る・足す）
+  const oldHist = w?.c.free && !build ? [...w.hist, w.build.map((a) => ({ ...a }))] : [];
   go('work', freeId(L, K));
+  const nw = app.work;
+  if (nw?.c.free && oldHist.length) {
+    const fit = (b) => Array.from({ length: K }, (_, i) => (b[i] ? { gear: b[i].gear, bell: b[i].bell } : { gear: null, bell: null }));
+    const same = (a, b) => a.every((x, i) => x.gear === b[i].gear && x.bell === b[i].bell);
+    const h = oldHist.map(fit).filter((b) => !validateBuild(nw.c, b).length);
+    while (h.length && same(h[h.length - 1], nw.build)) h.pop();
+    nw.hist = h.slice(-60);
+    render();
+  }
 }
 
 function doAct(act, el) {
