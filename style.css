@@ -358,9 +358,27 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   .axles.k6 .axle { width: calc((100% - 30px) / 6); }
 }
 
+/* 中くらいの PC（1024 など）：手元を右の細い列に置き、軸と手元を同時に見えるように（最後の確かめ 5） */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .work {
+    grid-template-columns: 220px minmax(0, 1fr) 250px;
+    grid-template-areas: "info box tray" "info controls tray" "info sel tray";
+  }
+  .tray { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow-y: auto; padding: 8px; }
+  .tray .pieces { gap: 6px; }
+  .axle { width: 112px; }
+  .axles.k5, .axles.k6 { gap: 6px; }
+  .axles.k5 .axle { width: calc((100% - 24px) / 5); }
+  .axles.k6 .axle { width: calc((100% - 30px) / 6); }
+  .chordtab table { table-layout: fixed; }
+  .chordtab td { padding: 3px 0; }
+  .chordtab .cn { font-size: 11px; }
+  .chordtab .cx { font-size: 13px; }
+}
+
 /* スマホ：点の帯は下のボタンの帯に隠れないよう、その上に止まる（確かめ 5） */
 @media (max-width: 760px) {
-  .readout { position: sticky; bottom: 68px; z-index: 5; box-shadow: 0 -2px 8px #0005; }
+  .readout { position: sticky; bottom: 68px; z-index: 5; box-shadow: 0 -2px 8px #0005; background: rgb(36, 24, 17); }
 }
 /* 自由演奏：長さと軸を選ぶ */
 .free-pick { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }

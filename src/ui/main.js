@@ -81,7 +81,7 @@ function starStr(n) { return '★'.repeat(n) + '☆'.repeat(3 - n); }
 
 function listHTML() {
   const pr = app.save.progress;
-  let h = `<header class="bar"><button class="btn" data-act="title">← タイトル</button><h2>依頼の一覧</h2>${freeOpen() ? `<button class="btn small" data-act="free">自由演奏</button>` : ""}<span class="tot">★ ${totalStars(pr)} / ${COMMISSIONS.length * 3}</span></header><div class="chapters">`;
+  let h = `<header class="bar"><button class="btn" data-act="title">← タイトル</button><h2><span class="lg">依頼の一覧</span><span class="sm">一覧</span></h2>${freeOpen() ? `<button class="btn small" data-act="free">自由演奏</button>` : ""}<span class="tot">★ ${totalStars(pr)} / ${COMMISSIONS.length * 3}</span></header><div class="chapters">`;
   for (const ch of CHAPTERS) {
     const cs = COMMISSIONS.filter((c) => c.chapter === ch.id);
     if (!cs.length) continue;
@@ -97,7 +97,7 @@ function listHTML() {
       h += `<button class="ccard${o ? '' : ' locked'}${perf ? ' perfect' : ''}" data-open="${c.id}" ${o ? '' : 'disabled'}>
         <span class="cid">${c.id}</span><span class="ctitle">${o ? esc(c.title) : '？'}</span>
         <span class="cstars" aria-label="★${n}">${starStr(n)}${perf ? '<i class="crown" title="完ぺき">♛</i>' : ''}</span>
-        <span class="cbest">${best ? '一番 ' + fmt(best) : o ? 'まだ' : ''}</span></button>`;
+        <span class="cbest">${best ? '記録 ' + fmt(best) : o ? 'まだ' : ''}</span></button>`;
     }
     h += '</div></section>';
   }
@@ -147,7 +147,7 @@ function workHTML() {
   return `<header class="bar work-bar">
       <button class="btn" data-act="list">← 一覧</button>
       <h2>${c.free ? '' : `<span class="cid">${c.id}</span> `}${esc(c.title)}</h2>
-      <div class="goal">${goal}${c.free ? '' : `<span class="goal-best">一番 ${best ? fmt(best) : '—'}${isPerfect(c.id, best) ? ' <i class="crown">♛</i>' : ''}</span>`}</div>
+      <div class="goal">${goal}${c.free ? '' : `<span class="goal-best">記録 ${best ? fmt(best) : '—'}${isPerfect(c.id, best) ? ' <i class="crown">♛</i>' : ''}</span>`}</div>
       <button class="btn small" data-act="code" aria-label="設計図"><span class="lg">設計図</span><span class="sm">設</span></button>
       <button class="btn small" data-act="book" aria-label="図鑑"><span class="lg">図鑑</span><span class="sm">図</span></button>
       <button class="btn small" data-act="help" aria-label="遊び方"><span class="lg">遊び方</span><span class="sm">？</span></button>
@@ -286,7 +286,7 @@ function bellCardHTML(b0, i) {
   const at = usedBy('bell', i);
   const sel = w.sel && w.sel.type === 'bell' && w.sel.idx === i;
   const l = bellLabel(b);
-  return `<button class="piece bell-piece${at >= 0 ? ' used' : ''}${sel ? ' sel' : ''}" data-piece="bell:${i}" style="--pc:${PITCH_COLORS[b.pitch]}">
+  return `<button class="piece bell-piece${at >= 0 ? ' used' : ''}${sel ? ' sel' : ''}" data-piece="bell:${i}" style="--pc:${PITCH_COLORS[b.pitch]}" title="${esc(l.pitch + 'の' + l.name + '：' + l.text)}">
     ${isNew(w.c, 'bell:' + b.kind) ? NEW_MARK : ''}${bellSVG(b.kind, b.pitch, { size: 40 })}<span class="pc-name"><b>${esc(l.pitch)}</b> ${esc(l.name)}</span><span class="pc-text">${esc(l.text)}</span>${at >= 0 ? `<span class="pc-at">軸${at + 1}</span>` : ''}</button>`;
 }
 
@@ -708,7 +708,7 @@ function showResult(info) {
     <ul class="r-facts">
       ${topBeat && topBeat.score ? `<li>一番大きい拍：${topBeat.t}拍目（${topBeat.count === 1 ? '鐘1つ' : CHORD_NAMES[topBeat.count] || topBeat.count + 'つの和音'}）${fmt(topBeat.score)}点</li>` : ''}
       ${tb ? `<li>一番働いた鐘：${esc(tb.pitch)}の${esc(tb.name)}（${fmt(res.bellScore[topBell])}点）</li>` : ''}
-      ${info.free ? '' : `<li>${info.better ? (info.before ? `新しい一番！（前は ${fmt(info.before)}）` : 'はじめての記録') : `一番は ${fmt(info.before)}`}</li>`}
+      ${info.free ? '' : `<li>${info.better ? (info.before ? `新しい記録！（前は ${fmt(info.before)}）` : 'はじめての記録') : `記録は ${fmt(info.before)}`}</li>`}
     </ul>
     <div class="dlg-btns">
       <button class="btn" data-act="close-dlg">組み直す</button>
@@ -784,7 +784,7 @@ function showSettings() {
 }
 
 function confirmWipe() {
-  openDialog(`<div class="dlg-box confirm"><h3>データを消す？</h3><p>★・一番の点・組み方が全部なくなる。元に戻せない。</p>
+  openDialog(`<div class="dlg-box confirm"><h3>データを消す？</h3><p>★・記録・組み方が全部なくなる。元に戻せない。</p>
     <div class="dlg-btns"><button class="btn" data-act="settings">やめておく</button><button class="btn danger" data-act="wipe-yes">消す</button></div></div>`, 'confirm');
 }
 
@@ -804,6 +804,7 @@ document.addEventListener('click', (e) => {
   if (app.screen === 'work' && !app.dialog) {
     const t = targetFrom(e.target);
     if (t) tap(t);
+    if (t && t.kind === 'piece' && e.detail === 0) document.querySelector('[data-piece="' + t.type + ':' + t.idx + '"]')?.focus();
   }
 });
 
@@ -812,6 +813,8 @@ function freeGo(L, K, build) {
   const src = w?.c.free ? w.build : app.save.free?.cur;
   const keep = build || (Array.isArray(src) ? src : []);
   app.save.free = { L, K, cur: keep.slice(0, K) };
+  // 軸を減らして札が外れるときは知らせる（外れた札は「元に戻す」でも戻らない）
+  const lost = !build && keep.slice(K).some((a) => a && (a.gear != null || a.bell != null));
   // 長さ・軸を変えても、組み方の「元に戻す」は続ける（軸の数に合わせて切る・足す）
   const oldHist = w?.c.free && !build ? [...w.hist, w.build.map((a) => ({ ...a }))] : [];
   go('work', freeId(L, K));
@@ -822,8 +825,9 @@ function freeGo(L, K, build) {
     const h = oldHist.map(fit).filter((b) => !validateBuild(nw.c, b).length);
     while (h.length && same(h[h.length - 1], nw.build)) h.pop();
     nw.hist = h.slice(-60);
-    render();
   }
+  if (nw?.c.free && lost) nw.msg = `軸${K + 1}から先の札が外れた（「元に戻す」では戻らない）`;
+  if (nw?.c.free && (oldHist.length || lost)) render();
 }
 
 function doAct(act, el) {
