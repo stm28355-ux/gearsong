@@ -9,7 +9,7 @@ import { staffSVG, beatXY, STAFF } from './staff.js';
 import { createPlayer, axleAngle, BEAT_MS } from './player.js';
 import { ringChord, blip, setVolume, fanfare } from './sound.js';
 import { encodeBuild, importBuild, decodeBuild } from '../core/code.js';
-import { makeFree, parseFreeId, freeId, FREE_L, FREE_K } from '../data/free.js';
+import { makeFree, parseFreeId, freeId, FREE_L, FREE_K, usesLocked } from '../data/free.js';
 import { load, store, wipe, defaultSave } from './save.js';
 import { VERSION } from '../version.js';
 import { helpHTML } from './help.js';
@@ -105,16 +105,12 @@ function listHTML() {
 }
 
 // ───────── 組む画面 ─────────
-function maxOpenChapter() {
-  let m = 1;
-  for (const c of COMMISSIONS) if (isOpen(c.id, app.save.progress)) m = Math.max(m, c.chapter);
-  return m;
-}
-const freeOpen = () => (app.save.progress['1-1']?.best ?? 0) > 0;
+const freeOpen = () => starsOf('1-1', app.save.progress['1-1']?.best ?? 0) >= 1;
+const metFn = () => (id) => isOpen(id, app.save.progress);
 
 function openWork(id) {
   const fp = String(id).startsWith('free') ? (parseFreeId(id) || { L: 40, K: 4 }) : null;
-  const c = fp ? makeFree(fp.L, fp.K, maxOpenChapter()) : commissionById(id);
+  const c = fp ? makeFree(fp.L, fp.K, metFn()) : commissionById(id);
   const rec = fp ? app.save.free : app.save.progress[id];
   const empty = () => Array.from({ length: c.K }, () => ({ gear: null, bell: null }));
   let build = empty();
@@ -122,7 +118,7 @@ function openWork(id) {
   const num = (v) => (Number.isInteger(v) ? v : null);
   if (src) src.forEach((a, i) => { if (i < c.K && a && typeof a === 'object') build[i] = { gear: num(a.gear), bell: num(a.bell) }; });
   // 依頼の札が変わった版の古い保存は、組み方だけ捨てる（開けなくならないように）
-  if (validateBuild(c, build).length) build = empty();
+  if (validateBuild(c, build).length || (fp && usesLocked(c, build))) build = empty();
   app.work = { c, build, sel: null, hist: [], res: play(c, build), playing: null, shown: 0, msg: '' };
   if (!fp) app.save.lastId = id;
   persist();
@@ -164,7 +160,7 @@ function workHTML() {
           <li><b>軸</b> ${c.K}つ（どの軸につけても同じ）${c.free ? `<span class="free-pick">${FREE_K.map((K) => `<button class="btn small${K === c.K ? ' on' : ''}" data-act="free-K" data-v="${K}" ${w.playing ? 'disabled' : ''}>${K}</button>`).join('')}</span>` : ''}</li>
           ${(c.rules || []).map((r) => { const l = ruleLabel(r); return `<li class="rule-${r.kind}">${isNew(c, 'rule:' + r.kind) ? NEW_MARK : ''}<b>${esc(l.name)}</b> ${esc(l.text)}</li>`; }).join('')}
         </ul></div>
-        <div class="chordtab"><h4>和音の倍率</h4><p class="small">同じ拍に鳴った鐘の数</p><table><tr>${[1, 2, 3, 4, 5, 6, 7, 8].filter((n) => n <= maxChord(c)).map((n) => `<td><span class="cn">${n}つ</span><span class="cx">×${chordMult(n)}</span></td>`).join('')}</tr></table>
+        <div class="chordtab"><h4>和音の倍率</h4><p class="small">同じ拍に鳴った鐘の数</p><table><tr>${[1, 2, 3, 4, 5, 6, 7, 8].filter((n) => n <= maxChord(c)).map((n) => `<td><span class="cn">${n}つ${n === 8 ? '以上' : ''}</span><span class="cx">×${chordMult(n)}</span></td>`).join('')}</tr></table>
           <p class="small formula">点 ＝ 音の合計 × 和音の倍率${(c.rules || []).some((r) => ['strong', 'claps', 'finale'].includes(r.kind)) || c.bells.some((b) => ['shime', 'yobi'].includes(b.kind)) ? ' × 決まり・鐘の効果' : ''}</p></div>
       </aside>
       <section class="box">
@@ -179,8 +175,8 @@ function workHTML() {
       </section>
       <div class="selbar" id="selbar">${selbarHTML()}</div>
       <section class="tray" data-tray="1">
-        <div class="tray-row"><h4>手元の歯車</h4><div class="pieces">${c.gears.map((g, i) => gearCardHTML(g, i)).join('')}</div></div>
-        <div class="tray-row"><h4>手元の鐘</h4><div class="pieces">${c.bells.map((b, i) => bellCardHTML(b, i)).join('')}</div></div>
+        <div class="tray-row"><h4>手元の歯車</h4><div class="pieces">${c.gears.map((g, i) => (g.locked ? '' : gearCardHTML(g, i))).join('')}</div></div>
+        <div class="tray-row"><h4>手元の鐘</h4><div class="pieces">${c.bells.map((b, i) => (b.locked ? '' : bellCardHTML(b, i))).join('')}</div></div>
       </section>
       <div class="controls">
         <button class="btn primary big" data-act="play" id="btn-play">${w.playing ? '■ 止める' : '▶ 鳴らす'}</button>
@@ -594,7 +590,9 @@ function spinGears(tau) {
   });
 }
 
+const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 function swing(i, count) {
+  if (calm()) return;
   const el = document.getElementById(`bh-${i}`);
   if (!el || !el.animate) return;
   const deg = 10 + Math.min(count, 5) * 3;
@@ -607,12 +605,13 @@ function swing(i, count) {
 function toneTag(i, tone) {
   const slot = document.getElementById(`bh-${i}`)?.closest('.axle');
   if (!slot || !slot.animate) return;
+  slot.querySelector('.tone-tag')?.remove();
   const f = document.createElement('span');
   f.className = 'tone-tag';
   f.textContent = fmt(tone);
   f.setAttribute('aria-hidden', 'true');
   slot.appendChild(f);
-  const a = f.animate([{ opacity: 0, transform: 'translate(-50%, 4px)' }, { opacity: 1, transform: 'translate(-50%, -4px)', offset: 0.2 }, { opacity: 1, transform: 'translate(-50%, -8px)', offset: 0.75 }, { opacity: 0, transform: 'translate(-50%, -12px)' }], { duration: 700, easing: 'ease-out' });
+  const a = f.animate([{ opacity: 0, transform: 'translate(-50%, 4px)' }, { opacity: 1, transform: 'translate(-50%, -4px)', offset: 0.1 }, { opacity: 1, transform: 'translate(-50%, -8px)', offset: 0.85 }, { opacity: 0, transform: 'translate(-50%, -12px)' }], { duration: 800, easing: 'ease-out' });
   a.onfinish = () => f.remove();
 }
 
@@ -641,6 +640,7 @@ function floatGain(b) {
 
 // 大きな和音（4つ以上）：軸の箱がぱっと光る
 function flashBig(count) {
+  if (calm()) return;
   const box = document.querySelector('.axles');
   if (!box || !box.animate) return;
   const k = Math.min(count, 7);
@@ -670,7 +670,7 @@ function finishSong(total) {
   const n = starsOf(c.id, Math.max(before, total));
   const nowStars = starsOf(c.id, total);
   const perfectNow = isPerfect(c.id, total) && !isPerfect(c.id, before);
-  if (nowStars > prevStars || perfectNow) fanfare(Math.max(0, nowStars - prevStars), perfectNow);
+  if (nowStars > prevStars || perfectNow) fanfare(prevStars, nowStars, perfectNow);
   showResult({ total, before, better: r.better, prevStars, nowStars, bestStars: n });
 }
 
@@ -695,9 +695,9 @@ function showResult(info) {
     <div class="r-score"><span class="lbl">点</span> ${fmt(info.total)}</div>
     ${info.free ? '<p class="r-line">自由演奏（記録はしない）</p>' : `<div class="r-stars">${starsRow}</div>
     <p class="r-line">${perfect ? '<b class="crown">♛ 完ぺき！</b> AI が見つけた一番と同じ点' : toNext ? `次の★まで あと ${fmt(toNext - info.total)}` : `★3！ 完ぺき（${fmt(st.opt)}）まで あと ${fmt(st.opt - info.total)}`}</p>`}
-    ${res.stoppedAt != null ? `<p class="r-line">ぜんまいを使い切った（${res.stoppedAt}拍目まで）</p>` : ''}
+    ${res.stoppedAt != null ? `<p class="r-line">ぜんまいを使い切った（${res.stoppedAt - 1}拍目まで鳴った）</p>` : ''}
     <ul class="r-facts">
-      ${topBeat && topBeat.score ? `<li>一番大きい拍：${topBeat.t}拍目（${CHORD_NAMES[topBeat.count]}）${fmt(topBeat.score)}点</li>` : ''}
+      ${topBeat && topBeat.score ? `<li>一番大きい拍：${topBeat.t}拍目（${CHORD_NAMES[topBeat.count] || topBeat.count + 'つの和音'}）${fmt(topBeat.score)}点</li>` : ''}
       ${tb ? `<li>一番働いた鐘：${esc(tb.pitch)}の${esc(tb.name)}（${fmt(res.bellScore[topBell])}点）</li>` : ''}
       ${info.free ? '' : `<li>${info.better ? (info.before ? `新しい一番！（前は ${fmt(info.before)}）` : 'はじめての記録') : `一番は ${fmt(info.before)}`}</li>`}
     </ul>
@@ -800,7 +800,8 @@ document.addEventListener('click', (e) => {
 
 function freeGo(L, K, build) {
   const w = app.work;
-  const keep = build || (w?.c.free ? w.build : app.save.free?.cur) || [];
+  const src = w?.c.free ? w.build : app.save.free?.cur;
+  const keep = build || (Array.isArray(src) ? src : []);
   app.save.free = { L, K, cur: keep.slice(0, K) };
   go('work', freeId(L, K));
 }
@@ -883,14 +884,16 @@ function loadCode() {
     const d = decodeBuild(raw);
     const fp = d.error ? null : parseFreeId(d.id);
     if (fp && (fp.L !== w.c.L || fp.K !== w.c.K)) {
-      const c2 = makeFree(fp.L, fp.K, maxOpenChapter());
+      const c2 = makeFree(fp.L, fp.K, metFn());
       const r2 = importBuild(c2, raw);
+      if (!r2.error && usesLocked(c2, r2.build)) r2.error = 'まだ出会っていない札がある';
       if (r2.error) { $('#code-msg').textContent = '読めなかった：' + r2.error; blip('error'); return; }
       closeDialogQuiet(); freeGo(fp.L, fp.K, r2.build); blip('put'); return;
     }
   }
-  if (w.c.free && !parseFreeId(decodeBuild(raw).id)) { $('#code-msg').textContent = '読めなかった：自由演奏の設計図ではない'; blip('error'); return; }
+  if (w.c.free) { const d = decodeBuild(raw); if (!d.error && !parseFreeId(d.id)) { $('#code-msg').textContent = '読めなかった：自由演奏の設計図ではない（依頼の物）'; blip('error'); return; } }
   const r = importBuild(w.c, raw);
+  if (!r.error && w.c.free && usesLocked(w.c, r.build)) r.error = 'まだ出会っていない札がある';
   if (r.error) { $('#code-msg').textContent = '読めなかった：' + r.error; blip('error'); return; }
   closeDialogQuiet();
   changeBuild((b) => r.build.forEach((a, i) => { b[i].gear = a.gear; b[i].bell = a.bell; }));

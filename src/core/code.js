@@ -39,10 +39,13 @@ export function decodeBuild(str) {
 export function importBuild(c, str) {
   const r = decodeBuild(str);
   if (r.error) return r;
-  if (r.id !== c.id) return { error: `この依頼（${c.id}）の設計図ではない（${r.id} の物）` };
+  const name = (id) => (id.startsWith('free') ? '自由演奏' : id);
+  if (r.id !== c.id) return { error: `この依頼の設計図ではない（${name(r.id)} の物）` };
   const build = r.build.slice();
+  // 末尾の空きの軸は捨てる
+  while (build.length > c.K && build[build.length - 1].gear == null && build[build.length - 1].bell == null) build.pop();
   while (build.length < c.K) build.push({ gear: null, bell: null });
   const errs = validateBuild(c, build);
-  if (errs.length) return { error: '札が合わない：' + errs[0] };
+  if (errs.length) return { error: build.length > c.K ? `軸は${c.K}つまで` : '札の番号が、この手元と合わない' };
   return { id: r.id, build };
 }

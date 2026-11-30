@@ -344,8 +344,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   .tray { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow-y: auto; }
   .tray .pieces { gap: 6px; }
   .axle { width: 118px; }
-  .axles.k6 { gap: 8px; }
-  .axles.k6 .axle { width: 104px; }
+  .axles.k6 { gap: 6px; }
+  .axles.k6 .axle { width: calc((100% - 30px) / 6); }
 }
 
 /* スマホ：点の帯は下のボタンの帯に隠れないよう、その上に止まる（確かめ 5） */

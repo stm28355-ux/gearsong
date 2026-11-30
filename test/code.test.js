@@ -24,10 +24,12 @@ test('設計図の文字列：壊れた物は読めなかったと返す', () =>
 test('自由演奏：開いた章の物だけで、どの長さ・軸でも鳴らせる', async () => {
   const { makeFree, FREE_L, FREE_K, parseFreeId, freeId } = await import('../src/data/free.js');
   const { play, validateBuild } = await import('../src/core/sim.js');
-  const c1 = makeFree(40, 4, 1);
-  assert.ok(c1.bells.every((b) => ['suzu', 'ookane'].includes(b.kind)));
+  const c1 = makeFree(40, 4, (id) => id === '1-1');
+  assert.ok(c1.bells.filter((b) => !b.locked).every((b) => b.kind === 'suzu'));
+  // 札の並びは進み具合によらず同じ
+  assert.deepEqual(c1.bells.map((b) => b.kind), makeFree(40, 4).bells.map((b) => b.kind));
   for (const L of FREE_L) for (const K of FREE_K) {
-    const c = makeFree(L, K, 5);
+    const c = makeFree(L, K);
     assert.deepEqual(parseFreeId(freeId(L, K)), { L, K });
     const build = Array.from({ length: K }, (_, i) => ({ gear: i, bell: i }));
     assert.deepEqual(validateBuild(c, build), []);
