@@ -231,7 +231,8 @@ function miniCondHTML(c) {
   const chord = [1, 2, 3, 4, 5, 6, 7, 8].filter((n) => n <= maxChord(c)).map((n) => `${n}つ×${chordMult(n)}`).join(' ');
   // 自由演奏：スマホでも長さと軸を箱の上で選べる
   const free = c.free ? `<div class="free-mini">${freePickHTML(c)}</div>` : '';
-  return (c.teach ? `<p class="mini-teach">${esc(c.teach)}</p>` : '') + free + chips.map((x) => `<span class="chip">${esc(x)}</span>`).join('') + `<span class="chip chord">和音 ${chord}</span>`;
+  return (c.teach ? `<p class="mini-teach">${esc(c.teach)}</p>` : '') + free + chips.map((x) => `<span class="chip">${esc(x)}</span>`).join('') + `<span class="chip chord">和音 ${chord}</span>`
+    + (c.hint && !c.free ? '<button class="btn small chip-hint" data-act="hint-go">ヒントは下 ↓</button>' : '');
 }
 function freePickHTML(c) {
   const p = !!app.work?.playing;
@@ -842,6 +843,7 @@ function doAct(act, el) {
     case 'code': if (w) showCode(); break;
     case 'code-load': loadCode(); break;
     case 'code-copy': copyCode(); break;
+    case 'hint-go': { const el = $('.hint'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.querySelector('button')?.focus({ preventScroll: true }); } } break;
     case 'hint': if (w) { w.hint = Math.min(2, (w.hint || 0) + 1); const el = $('.hint'); if (el) el.outerHTML = hintHTML(); } break;
     case 'settings': showSettings(); break;
     case 'close-dlg': closeDialog(); break;

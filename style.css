@@ -316,6 +316,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   .mini-cond { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
   .chip { background: rgba(255, 246, 214, .92); border-radius: 6px; padding: 2px 7px; font-size: 12px; }
   .chip.chord { background: var(--brass-l); font-weight: 700; }
+  .chip-hint { padding: 2px 10px; min-height: 28px; font-size: 12px; }
   .box { padding: 8px; }
   .info { gap: 6px; }
   .info > div { padding: 8px 10px; }
