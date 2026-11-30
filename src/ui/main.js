@@ -260,9 +260,9 @@ function axleHTML(i) {
   const gl = g ? gearLabel(g) : null;
   const bl = b ? bellLabel(b) : null;
   return `<div class="axle${target}" data-axle="${i}">
-    <div class="slot bell-slot${selB ? ' sel' : ''}${b ? ' filled' : ''}" data-slot="bell" data-axle="${i}">${bellInner}</div>
+    <div class="slot bell-slot${selB ? ' sel' : ''}${b ? ' filled' : ''}" data-slot="bell" data-axle="${i}" tabindex="0" role="button" aria-label="軸${i + 1}の鐘">${bellInner}</div>
     <div class="striker" aria-hidden="true"></div>
-    <div class="slot gear-slot${selG ? ' sel' : ''}${g ? ' filled' : ''}" data-slot="gear" data-axle="${i}">${gearInner}</div>
+    <div class="slot gear-slot${selG ? ' sel' : ''}${g ? ' filled' : ''}" data-slot="gear" data-axle="${i}" tabindex="0" role="button" aria-label="軸${i + 1}の歯車">${gearInner}</div>
     <div class="axle-label">
       <div class="al-gear">${gl ? esc(gl.text) : '<span class="muted">歯車なし</span>'}</div>
       <div class="al-bell">${bl ? `<b style="color:${PITCH_COLORS[b.pitch]}">${esc(bl.pitch)}</b> ${esc(bl.name)}<br><span class="eff">${esc(bl.text)}</span>` : '<span class="muted">鐘なし</span>'}</div>
@@ -920,6 +920,7 @@ function closeDialogQuiet() { $('#dialog-root').innerHTML = ''; app.dialog = nul
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.id === 'code-in') { e.preventDefault(); loadCode(); return; }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.slot[data-slot]') && app.screen === 'work' && !app.dialog && !app.work?.playing) { e.preventDefault(); const t = targetFrom(e.target); if (t) tap(t); const k = '.axle[data-axle="' + e.target.dataset.axle + '"] [data-slot="' + e.target.dataset.slot + '"]'; document.querySelector(k)?.focus(); return; }
   if (e.key === 'Escape') {
     if (app.dialog && app.dialog !== 'result') closeDialog();
     else if (app.work?.sel) { app.work.sel = null; render(); }
