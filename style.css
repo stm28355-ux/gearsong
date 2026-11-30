@@ -345,3 +345,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 @media (max-width: 760px) {
   .readout { position: sticky; bottom: 68px; z-index: 5; box-shadow: 0 -2px 8px #0005; }
 }
+/* 自由演奏：長さと軸を選ぶ */
+.free-pick { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.free-pick .btn { min-width: 40px; padding: 4px 8px; }
+.free-pick .btn.on { background: var(--brass); color: var(--ink); border-color: var(--brass-d); font-weight: 800; }

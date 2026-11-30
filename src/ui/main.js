@@ -8,7 +8,8 @@ import { gearSVG, gearPath, bellSVG, titleGears } from './art.js';
 import { staffSVG, beatXY, STAFF } from './staff.js';
 import { createPlayer, axleAngle, BEAT_MS } from './player.js';
 import { ringChord, blip, setVolume, fanfare } from './sound.js';
-import { encodeBuild, importBuild } from '../core/code.js';
+import { encodeBuild, importBuild, decodeBuild } from '../core/code.js';
+import { makeFree, parseFreeId, freeId, FREE_L, FREE_K } from '../data/free.js';
 import { load, store, wipe, defaultSave } from './save.js';
 import { VERSION } from '../version.js';
 import { helpHTML } from './help.js';
@@ -66,6 +67,7 @@ function titleHTML() {
     <p class="lead">歯車の数は、何拍に1回鳴るか。<br>ちがう歯車の鐘が同じ拍に重なると、点が ×2・×4・×8 と跳ねる。</p>
     <div class="title-btns">
       <button class="btn primary big" data-act="start">${any ? '続きから' : 'はじめる'}</button>
+      <button class="btn" data-act="free" ${freeOpen() ? '' : 'disabled'}>${freeOpen() ? '自由演奏' : '自由演奏（1-1 で ★1 を取ると開く）'}</button>
       <button class="btn" data-act="help">遊び方</button>
       <button class="btn" data-act="book">図鑑</button>
       <button class="btn" data-act="settings">設定</button>
@@ -79,7 +81,7 @@ function starStr(n) { return '★'.repeat(n) + '☆'.repeat(3 - n); }
 
 function listHTML() {
   const pr = app.save.progress;
-  let h = `<header class="bar"><button class="btn" data-act="title">← タイトル</button><h2>依頼の一覧</h2><span class="tot">★ ${totalStars(pr)} / ${COMMISSIONS.length * 3}</span></header><div class="chapters">`;
+  let h = `<header class="bar"><button class="btn" data-act="title">← タイトル</button><h2>依頼の一覧</h2>${freeOpen() ? `<button class="btn small" data-act="free">自由演奏</button>` : ""}<span class="tot">★ ${totalStars(pr)} / ${COMMISSIONS.length * 3}</span></header><div class="chapters">`;
   for (const ch of CHAPTERS) {
     const cs = COMMISSIONS.filter((c) => c.chapter === ch.id);
     if (!cs.length) continue;
@@ -103,9 +105,17 @@ function listHTML() {
 }
 
 // ───────── 組む画面 ─────────
+function maxOpenChapter() {
+  let m = 1;
+  for (const c of COMMISSIONS) if (isOpen(c.id, app.save.progress)) m = Math.max(m, c.chapter);
+  return m;
+}
+const freeOpen = () => (app.save.progress['1-1']?.best ?? 0) > 0;
+
 function openWork(id) {
-  const c = commissionById(id);
-  const rec = app.save.progress[id];
+  const fp = String(id).startsWith('free') ? (parseFreeId(id) || { L: 40, K: 4 }) : null;
+  const c = fp ? makeFree(fp.L, fp.K, maxOpenChapter()) : commissionById(id);
+  const rec = fp ? app.save.free : app.save.progress[id];
   const empty = () => Array.from({ length: c.K }, () => ({ gear: null, bell: null }));
   let build = empty();
   const src = rec?.cur || rec?.build;
@@ -113,8 +123,16 @@ function openWork(id) {
   // 依頼の札が変わった版の古い保存は、組み方だけ捨てる（開けなくならないように）
   if (validateBuild(c, build).length) build = empty();
   app.work = { c, build, sel: null, hist: [], res: play(c, build), playing: null, shown: 0, msg: '' };
-  app.save.lastId = id;
+  if (!fp) app.save.lastId = id;
   persist();
+}
+
+// 今の組み方を残す（自由演奏は点を残さず、組み方と長さ・軸だけ）
+function saveCur(w) {
+  const cur = w.build.map((a) => ({ ...a }));
+  if (w.c.free) { app.save.free = { L: w.c.L, K: w.c.K, cur }; return; }
+  const rec = app.save.progress[w.c.id] || { best: 0, build: null, plays: 0 };
+  app.save.progress[w.c.id] = { ...rec, cur };
 }
 
 function usedBy(type, idx) {
@@ -128,21 +146,21 @@ function workHTML() {
   const st = STARS[c.id] || { stars: [0, 0, 0], opt: 0 };
   const best = app.save.progress[c.id]?.best ?? 0;
   const nst = starsOf(c.id, best);
-  const goal = st.stars.map((x, i) => `<span class="goal-star${nst > i ? ' got' : ''}">★${i + 1} ${fmt(x)}</span>`).join('');
+  const goal = c.free ? '<span class="goal-best">記録も★もない。好きに鳴らす</span>' : st.stars.map((x, i) => `<span class="goal-star${nst > i ? ' got' : ''}">★${i + 1} ${fmt(x)}</span>`).join('');
   return `<header class="bar work-bar">
       <button class="btn" data-act="list">← 一覧</button>
       <h2><span class="cid">${c.id}</span> ${esc(c.title)}</h2>
-      <div class="goal">${goal}<span class="goal-best">一番 ${best ? fmt(best) : '—'}${isPerfect(c.id, best) ? ' <i class="crown">♛</i>' : ''}</span></div>
+      <div class="goal">${goal}${c.free ? '' : `<span class="goal-best">一番 ${best ? fmt(best) : '—'}${isPerfect(c.id, best) ? ' <i class="crown">♛</i>' : ''}</span>`}</div>
       <button class="btn small" data-act="code" aria-label="設計図"><span class="lg">設計図</span><span class="sm">設</span></button>
       <button class="btn small" data-act="book" aria-label="図鑑"><span class="lg">図鑑</span><span class="sm">図</span></button>
       <button class="btn small" data-act="help" aria-label="遊び方"><span class="lg">遊び方</span><span class="sm">？</span></button>
     </header>
     <div class="work">
       <aside class="info">
-        <div class="req"><p class="from">${esc(c.from)}より</p><p>${esc(c.text)}</p>${c.teach ? `<p class="teach">${esc(c.teach)}</p>` : ''}${hintHTML()}</div>
+        <div class="req"><p class="from">${c.free ? '自由演奏' : esc(c.from) + 'より'}</p><p>${esc(c.text)}</p>${c.teach ? `<p class="teach">${esc(c.teach)}</p>` : ''}${hintHTML()}</div>
         <div class="rules"><h4>決まり</h4><ul>
-          <li><b>曲の長さ</b> ${c.L}拍（×1 で ${Math.round(c.L * 0.45)}秒）</li>
-          <li><b>軸</b> ${c.K}つ（どの軸につけても同じ）</li>
+          <li><b>曲の長さ</b> ${c.L}拍（×1 で ${Math.round(c.L * 0.45)}秒）${c.free ? `<span class="free-pick">${FREE_L.map((L) => `<button class="btn small${L === c.L ? ' on' : ''}" data-act="free-L" data-v="${L}" ${w.playing ? 'disabled' : ''}>${L}</button>`).join('')}</span>` : ''}</li>
+          <li><b>軸</b> ${c.K}つ（どの軸につけても同じ）${c.free ? `<span class="free-pick">${FREE_K.map((K) => `<button class="btn small${K === c.K ? ' on' : ''}" data-act="free-K" data-v="${K}" ${w.playing ? 'disabled' : ''}>${K}</button>`).join('')}</span>` : ''}</li>
           ${(c.rules || []).map((r) => { const l = ruleLabel(r); return `<li class="rule-${r.kind}">${isNew(c, 'rule:' + r.kind) ? NEW_MARK : ''}<b>${esc(l.name)}</b> ${esc(l.text)}</li>`; }).join('')}
         </ul></div>
         <div class="chordtab"><h4>和音の倍率</h4><p class="small">同じ拍に鳴った鐘の数</p><table><tr>${[1, 2, 3, 4, 5, 6, 7, 8].filter((n) => n <= maxChord(c)).map((n) => `<td><span class="cn">${n}つ</span><span class="cx">×${chordMult(n)}</span></td>`).join('')}</tr></table>
@@ -178,7 +196,7 @@ function hintHTML() {
   const w = app.work;
   const c = w.c;
   const lv = w.hint || 0;
-  if (!c.hint) return '';
+  if (!c.hint || c.free) return '';
   if (lv === 0) return '<div class="hint"><button class="btn small" data-act="hint">ヒントを見る</button></div>';
   let h = `<div class="hint"><p class="hint-text"><b>ヒント</b> ${esc(c.hint)}</p>`;
   if (lv === 1) return h + '<button class="btn small" data-act="hint">もっと（AI の一番から1組）</button></div>';
@@ -327,9 +345,7 @@ function changeBuild(fn) {
   w.sel = null;
   w.msg = '';
   w.res = play(w.c, w.build);
-  const id = w.c.id;
-  const rec = app.save.progress[id] || { best: 0, build: null, plays: 0 };
-  app.save.progress[id] = { ...rec, cur: w.build.map((a) => ({ ...a })) };
+  saveCur(w);
   persist();
   render();
 }
@@ -611,6 +627,7 @@ function moveCursor(t) {
 function finishSong(total) {
   const w = app.work;
   const c = w.c;
+  if (c.free) { saveCur(w); persist(); showResult({ total, free: true, nowStars: 0, prevStars: 0 }); return; }
   const before = app.save.progress[c.id]?.best ?? 0;
   const prevStars = starsOf(c.id, before);
   const r = recordScore(app.save.progress, c.id, total, w.build);
@@ -629,27 +646,27 @@ function showResult(info) {
   const w = app.work;
   const c = w.c;
   const res = w.res;
-  const st = STARS[c.id];
-  const next = nextCommission(c.id);
+  const st = STARS[c.id] || { stars: [Infinity, Infinity, Infinity], opt: Infinity };
+  const next = info.free ? null : nextCommission(c.id);
   const nextOpen = next && isOpen(next.id, app.save.progress);
   let topBeat = null;
   for (const b of res.beats) if (b && (!topBeat || b.score > topBeat.score)) topBeat = b;
   let topBell = -1;
   res.bellScore.forEach((s, i) => { if (topBell < 0 || s > res.bellScore[topBell]) topBell = i; });
   const tb = topBell >= 0 && w.build[topBell].bell != null ? bellLabel(c.bells[w.build[topBell].bell]) : null;
-  const perfect = isPerfect(c.id, info.total);
+  const perfect = !info.free && isPerfect(c.id, info.total);
   const toNext = st.stars.find((x) => x > info.total);
   const starsRow = [0, 1, 2].map((i) => `<span class="rs${info.nowStars > i ? ' got' : ''}${info.nowStars > i && info.prevStars <= i ? ' new' : ''}" style="--d:${Math.max(0, i - info.prevStars) * 0.17 + 0.18}s">★</span>`).join('');
   const html = `<div class="dlg-box result${perfect ? ' is-perfect' : ''}">
     <h3><span class="cid">${c.id}</span> ${esc(c.title)}</h3>
     <div class="r-score"><span class="lbl">点</span> ${fmt(info.total)}</div>
-    <div class="r-stars">${starsRow}</div>
-    <p class="r-line">${perfect ? '<b class="crown">♛ 完ぺき！</b> AI が見つけた一番と同じ点' : toNext ? `次の★まで あと ${fmt(toNext - info.total)}` : `★3！ 完ぺき（${fmt(st.opt)}）まで あと ${fmt(st.opt - info.total)}`}</p>
+    ${info.free ? '<p class="r-line">自由演奏（記録はしない）</p>' : `<div class="r-stars">${starsRow}</div>
+    <p class="r-line">${perfect ? '<b class="crown">♛ 完ぺき！</b> AI が見つけた一番と同じ点' : toNext ? `次の★まで あと ${fmt(toNext - info.total)}` : `★3！ 完ぺき（${fmt(st.opt)}）まで あと ${fmt(st.opt - info.total)}`}</p>`}
     ${res.stoppedAt != null ? `<p class="r-line warn">ぜんまいが切れて、${res.stoppedAt}拍目で止まった</p>` : ''}
     <ul class="r-facts">
       ${topBeat && topBeat.score ? `<li>一番大きい拍：${topBeat.t}拍目（${CHORD_NAMES[topBeat.count]}）${fmt(topBeat.score)}点</li>` : ''}
       ${tb ? `<li>一番働いた鐘：${esc(tb.pitch)}の${esc(tb.name)}（${fmt(res.bellScore[topBell])}点）</li>` : ''}
-      <li>${info.better ? (info.before ? `新しい一番！（前は ${fmt(info.before)}）` : 'はじめての記録') : `一番は ${fmt(info.before)}`}</li>
+      ${info.free ? '' : `<li>${info.better ? (info.before ? `新しい一番！（前は ${fmt(info.before)}）` : 'はじめての記録') : `一番は ${fmt(info.before)}`}</li>`}
     </ul>
     <div class="dlg-btns">
       <button class="btn" data-act="close-dlg">組み直す</button>
@@ -746,9 +763,19 @@ document.addEventListener('click', (e) => {
   }
 });
 
-function doAct(act) {
+function freeGo(L, K, build) {
+  const w = app.work;
+  const keep = build || (w?.c.free ? w.build : app.save.free?.cur) || [];
+  app.save.free = { L, K, cur: keep.slice(0, K) };
+  go('work', freeId(L, K));
+}
+
+function doAct(act, el) {
   const w = app.work;
   switch (act) {
+    case 'free': if (freeOpen()) { const f = app.save.free; closeDialogQuiet(); freeGo(parseFreeId(freeId(f?.L, f?.K)) ? f.L : 40, parseFreeId(freeId(f?.L, f?.K)) ? f.K : 4); } break;
+    case 'free-L': if (w?.c.free && !w.playing) freeGo(Number(el.dataset.v), w.c.K); break;
+    case 'free-K': if (w?.c.free && !w.playing) freeGo(w.c.L, Number(el.dataset.v)); break;
     case 'start': {
       go('list');
       break;
@@ -788,7 +815,7 @@ function doAct(act) {
       break;
     case 'undo':
       if (w.playing) break;
-      if (w.hist.length) { w.build = w.hist.pop(); w.sel = null; w.res = play(w.c, w.build); app.save.progress[w.c.id] = { ...(app.save.progress[w.c.id] || { best: 0 }), cur: w.build.map((a) => ({ ...a })) }; persist(); render(); }
+      if (w.hist.length) { w.build = w.hist.pop(); w.sel = null; w.res = play(w.c, w.build); saveCur(w); persist(); render(); }
       break;
     case 'clear':
       if (w.playing) break;
@@ -816,7 +843,18 @@ function showCode(msg = '') {
 function loadCode() {
   const w = app.work;
   if (!w || w.playing) return;
-  const r = importBuild(w.c, $('#code-in')?.value);
+  const raw = $('#code-in')?.value;
+  if (w.c.free) {
+    const d = decodeBuild(raw);
+    const fp = d.error ? null : parseFreeId(d.id);
+    if (fp && (fp.L !== w.c.L || fp.K !== w.c.K)) {
+      const c2 = makeFree(fp.L, fp.K, maxOpenChapter());
+      const r2 = importBuild(c2, raw);
+      if (r2.error) { $('#code-msg').textContent = '読めなかった：' + r2.error; blip('error'); return; }
+      closeDialogQuiet(); freeGo(fp.L, fp.K, r2.build); blip('put'); return;
+    }
+  }
+  const r = importBuild(w.c, raw);
   if (r.error) { $('#code-msg').textContent = '読めなかった：' + r.error; blip('error'); return; }
   closeDialogQuiet();
   changeBuild((b) => r.build.forEach((a, i) => { b[i].gear = a.gear; b[i].bell = a.bell; }));

@@ -20,3 +20,18 @@ test('設計図の文字列：壊れた物は読めなかったと返す', () =>
   }
   assert.equal(decodeBuild('GS1:free.L40.K5|-.-').id, 'free.L40.K5');
 });
+
+test('自由演奏：開いた章の物だけで、どの長さ・軸でも鳴らせる', async () => {
+  const { makeFree, FREE_L, FREE_K, parseFreeId, freeId } = await import('../src/data/free.js');
+  const { play, validateBuild } = await import('../src/core/sim.js');
+  const c1 = makeFree(40, 4, 1);
+  assert.ok(c1.bells.every((b) => ['suzu', 'ookane'].includes(b.kind)));
+  for (const L of FREE_L) for (const K of FREE_K) {
+    const c = makeFree(L, K, 5);
+    assert.deepEqual(parseFreeId(freeId(L, K)), { L, K });
+    const build = Array.from({ length: K }, (_, i) => ({ gear: i, bell: i }));
+    assert.deepEqual(validateBuild(c, build), []);
+    assert.ok(play(c, build).total > 0);
+  }
+  assert.equal(parseFreeId('free.L41.K4'), null);
+});
